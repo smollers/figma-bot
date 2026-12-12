@@ -1108,7 +1108,7 @@ export default function DashboardPage({
         aria-label="Dashboard modules"
         className="relative z-10 border-b border-white/8 bg-[#0e0c13]/75 px-4 py-3 backdrop-blur-lg lg:hidden"
       >
-        <div className="flex gap-2 overflow-x-auto pb-1">
+        <div className="orbit-scrollbar flex gap-2 overflow-x-auto pb-1">
           {visibleNavItems.map((item) => (
             <button
               type="button"
@@ -1151,7 +1151,7 @@ export default function DashboardPage({
               </div>
             </div>
           </div>
-          <div className="min-h-0 flex-1 overflow-y-auto px-3 py-4">
+          <div className="orbit-scrollbar min-h-0 flex-1 overflow-y-auto px-3 py-4">
             {groups.map((group) => {
               const groupItems = visibleNavItems.filter((item) => item.group === group);
               if (groupItems.length === 0) return null;

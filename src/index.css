@@ -160,6 +160,40 @@
     auto;
 }
 
+.orbit-scrollbar,
+html {
+  scrollbar-width: thin;
+  scrollbar-color: #77608f transparent;
+}
+
+.orbit-scrollbar::-webkit-scrollbar,
+html::-webkit-scrollbar {
+  width: 7px;
+  height: 7px;
+}
+
+.orbit-scrollbar::-webkit-scrollbar-track,
+html::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.orbit-scrollbar::-webkit-scrollbar-thumb,
+html::-webkit-scrollbar-thumb {
+  border: 2px solid transparent;
+  border-radius: 999px;
+  background: linear-gradient(180deg, #9b7ac4, #5b466f) padding-box;
+}
+
+.orbit-scrollbar::-webkit-scrollbar-thumb:hover,
+html::-webkit-scrollbar-thumb:hover {
+  background: linear-gradient(180deg, #bea0e5, #765b91) padding-box;
+}
+
+.orbit-scrollbar::-webkit-scrollbar-corner,
+html::-webkit-scrollbar-corner {
+  background: transparent;
+}
+
 @media (max-width: 1023px) {
   .dashboard-orbit-ambient {
     top: 34vh;
