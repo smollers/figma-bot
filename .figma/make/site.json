@@ -1,1 +1,11 @@
-{}
+{
+  "title": "orbit",
+  "description": "A polished login page for Discord bot owners to securely access their dashboard and manage their bot.",
+  "robots": {
+    "index": false
+  },
+  "accessibility": {
+    "addBypassLinks": false,
+    "ignoreReducedMotion": false
+  }
+}
