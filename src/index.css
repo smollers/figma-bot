@@ -129,50 +129,15 @@
 }
 
 .liquid-sidebar {
-  isolation: isolate;
-  border: 1px solid #ffffff24;
-  border-radius: 22px;
+  border-right: 1px solid #ffffff14;
   background:
-    radial-gradient(circle at 18% 0%, #d8c7ff09, transparent 34%),
-    linear-gradient(155deg, #ffffff0a, #a88bd405 48%, #ffffff04);
+    linear-gradient(180deg, #ffffff07, transparent 18%),
+    linear-gradient(160deg, #17121fba, #0b0910b8);
   box-shadow:
-    inset 0 1px 0 #ffffff20,
-    inset 1px 0 0 #ffffff0c,
-    inset 0 -1px 0 #8b72ab1f,
-    0 24px 60px #00000052,
-    0 0 0 1px #8b72ad0d;
-  -webkit-backdrop-filter: blur(20px) saturate(140%);
-  backdrop-filter: blur(20px) saturate(140%);
-}
-
-.liquid-sidebar::before {
-  content: "";
-  position: absolute;
-  z-index: -1;
-  inset: 2px;
-  border-radius: 20px;
-  background:
-    radial-gradient(ellipse at 16% 9%, #ffffff0c, transparent 31%),
-    radial-gradient(ellipse at 92% 86%, #a980e512, transparent 40%),
-    linear-gradient(120deg, #ffffff06, transparent 40% 68%, #cfb8ff08);
-  -webkit-backdrop-filter: blur(10px) saturate(145%);
-  backdrop-filter: blur(10px) saturate(145%);
-  opacity: 0.8;
-  filter: url("#liquid-distortion");
-}
-
-.liquid-sidebar::after {
-  content: "";
-  position: absolute;
-  z-index: -1;
-  inset: 0;
-  border-radius: inherit;
-  padding: 1px;
-  background: linear-gradient(135deg, #ffffff2b, #ffffff08 30%, #b692ea1c 72%, #ffffff18);
-  mask:
-    linear-gradient(#000 0 0) content-box,
-    linear-gradient(#000 0 0);
-  mask-composite: exclude;
+    inset -1px 0 0 #bca2e50a,
+    18px 0 55px #0000003b;
+  -webkit-backdrop-filter: blur(26px) saturate(135%);
+  backdrop-filter: blur(26px) saturate(135%);
 }
 
 .dashboard-panel {

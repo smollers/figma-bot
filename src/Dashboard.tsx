@@ -417,36 +417,15 @@ export default function DashboardPage({
 
   return (
     <div className="dashboard-shell min-h-svh text-[#f1edf5]">
-      <svg aria-hidden="true" className="pointer-events-none fixed size-0">
-        <defs>
-          <filter id="liquid-distortion" x="-20%" y="-20%" width="140%" height="140%">
-            <feTurbulence
-              type="fractalNoise"
-              baseFrequency=".012 .038"
-              numOctaves="2"
-              seed="12"
-              result="noise"
-            />
-            <feGaussianBlur in="noise" stdDeviation=".55" result="softNoise" />
-            <feDisplacementMap
-              in="SourceGraphic"
-              in2="softNoise"
-              scale="7"
-              xChannelSelector="R"
-              yChannelSelector="B"
-            />
-          </filter>
-        </defs>
-      </svg>
       <div aria-hidden="true" className="dashboard-orbit-ambient">
         <span />
         <span />
         <span />
         <i />
       </div>
-      <header className="sticky top-0 z-50 border-b border-white/10 bg-[#0b0a0ee8] backdrop-blur-xl">
+      <header className="sticky top-0 z-50 border-b border-white/10 bg-[#0b0a0ee8] backdrop-blur-xl lg:pl-[248px]">
         <div className="mx-auto flex h-[68px] max-w-[1600px] items-center px-4 sm:px-6 lg:px-8">
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-3 lg:hidden">
             <span className="grid size-9 place-items-center rounded-[10px] border border-white/15 bg-white/5 text-[#d6c8ff]">
               <DashboardIcon name="orbit" className="size-[21px]" />
             </span>
@@ -456,6 +435,12 @@ export default function DashboardPage({
             <span className="ml-2 hidden border-l border-white/12 pl-4 text-xs text-[#9f96a9] sm:inline">
               Dashboard
             </span>
+          </div>
+          <div className="hidden items-center gap-2 text-sm lg:flex">
+            <span className="text-[#756c7e]">Your Discord server</span>
+            <span className="text-[#4e4655]">/</span>
+            <DashboardIcon name={activeItem.icon} className="size-4 text-[#a894d4]" />
+            <span className="font-semibold text-[#e9e3ed]">{activeItem.label}</span>
           </div>
           <div className="ml-auto flex items-center gap-1 sm:gap-2">
             <button
@@ -478,7 +463,7 @@ export default function DashboardPage({
         </div>
       </header>
 
-      <div className="relative z-10 border-b border-white/8 bg-[#100e15]/65 backdrop-blur-md">
+      <div className="relative z-10 border-b border-white/8 bg-[#100e15]/65 backdrop-blur-md lg:hidden">
         <div className="mx-auto flex min-h-[74px] max-w-[1600px] items-center gap-3 px-4 py-3 sm:px-6 lg:px-8">
           <span className="grid size-10 shrink-0 place-items-center rounded-xl border border-[#51445f] bg-[#1b1624] text-[#c0b4cc]">
             <DashboardIcon name="server" className="size-5" />
@@ -520,45 +505,79 @@ export default function DashboardPage({
         </div>
       </nav>
 
-      <div className="relative z-10 mx-auto grid max-w-[1600px] gap-6 px-4 py-6 sm:px-6 lg:grid-cols-[248px_minmax(0,1fr)] lg:px-8 lg:py-8">
-        <aside className="liquid-sidebar sticky top-[100px] hidden max-h-[calc(100svh-124px)] self-start overflow-y-auto p-3 lg:block">
-          {groups.map((group) => (
-            <div key={group} className="mb-5 last:mb-1">
-              <p className="mb-2 px-3 font-mono text-[9px] tracking-[.17em] text-[#84798e]">
-                {group.toUpperCase()}
-              </p>
-              <div className="space-y-1">
-                {navItems
-                  .filter((item) => item.group === group)
-                  .map((item) => (
-                    <button
-                      type="button"
-                      key={item.id}
-                      onClick={() => setActiveId(item.id)}
-                      className={`group flex min-h-11 w-full cursor-pointer items-center gap-3 rounded-xl px-3 text-left text-sm transition ${
-                        activeId === item.id
-                          ? "bg-linear-to-r from-[#9a7cda]/22 to-[#6e5aa1]/10 text-[#eee8fb] shadow-[inset_0_0_0_1px_#ad91e633]"
-                          : "text-[#a096aa] hover:bg-white/[.055] hover:text-[#eee8f2]"
-                      }`}
-                    >
-                      <DashboardIcon
-                        name={item.icon}
-                        className={`size-[18px] shrink-0 ${activeId === item.id ? "text-[#cdbaf7]" : "text-[#8c8196] group-hover:text-[#b9aec2]"}`}
-                      />
-                      <span className="truncate">{item.label}</span>
-                      {item.status && (
-                        <span className="ml-auto rounded-full border border-[#8c7c9c]/30 px-1.5 py-0.5 text-[8px] font-bold text-[#b3a4c0]">
-                          SOON
-                        </span>
-                      )}
-                    </button>
-                  ))}
+      <div className="relative z-10 mx-auto max-w-[1600px] px-4 py-6 sm:px-6 lg:max-w-none lg:px-8 lg:py-8 lg:pl-[280px]">
+        <aside className="liquid-sidebar fixed inset-y-0 left-0 z-[60] hidden w-[248px] flex-col lg:flex">
+          <div className="flex h-[68px] shrink-0 items-center gap-3 border-b border-white/8 px-5">
+            <span className="grid size-9 place-items-center rounded-[10px] border border-white/15 bg-white/5 text-[#d6c8ff]">
+              <DashboardIcon name="orbit" className="size-[21px]" />
+            </span>
+            <span className="font-display text-xl font-bold tracking-[-.04em]">
+              orbit<span className="text-[#a78ce9]">.</span>
+            </span>
+          </div>
+          <div className="border-b border-white/8 p-3">
+            <div className="flex items-center gap-3 rounded-xl bg-white/[.035] p-3">
+              <span className="grid size-9 shrink-0 place-items-center rounded-lg border border-[#51445f] bg-[#1b1624]/80 text-[#c0b4cc]">
+                <DashboardIcon name="server" className="size-[17px]" />
+              </span>
+              <div className="min-w-0">
+                <p className="truncate text-xs font-semibold text-[#eee8f2]">Your Discord server</p>
+                <p className="mt-1 flex items-center gap-1.5 text-[10px] text-[#8e8495]">
+                  <span className="size-1.5 rounded-full bg-[#95899f]" />
+                  Status unknown
+                </p>
               </div>
             </div>
-          ))}
+          </div>
+          <div className="min-h-0 flex-1 overflow-y-auto px-3 py-4">
+            {groups.map((group) => (
+              <div key={group} className="mb-5 last:mb-1">
+                <p className="mb-2 px-3 font-mono text-[9px] tracking-[.17em] text-[#84798e]">
+                  {group.toUpperCase()}
+                </p>
+                <div className="space-y-1">
+                  {navItems
+                    .filter((item) => item.group === group)
+                    .map((item) => (
+                      <button
+                        type="button"
+                        key={item.id}
+                        onClick={() => setActiveId(item.id)}
+                        className={`group flex min-h-10 w-full cursor-pointer items-center gap-3 rounded-lg px-3 text-left text-[13px] transition ${
+                          activeId === item.id
+                            ? "bg-white/[.09] text-[#f2edf6] shadow-[inset_0_0_0_1px_#ffffff0d]"
+                            : "text-[#9c92a5] hover:bg-white/[.045] hover:text-[#eee8f2]"
+                        }`}
+                      >
+                        <DashboardIcon
+                          name={item.icon}
+                          className={`size-[17px] shrink-0 ${activeId === item.id ? "text-[#cdbaf7]" : "text-[#84798e] group-hover:text-[#b9aec2]"}`}
+                        />
+                        <span className="truncate">{item.label}</span>
+                        {item.status && (
+                          <span className="ml-auto rounded-full border border-[#8c7c9c]/30 px-1.5 py-0.5 text-[8px] font-bold text-[#b3a4c0]">
+                            SOON
+                          </span>
+                        )}
+                      </button>
+                    ))}
+                </div>
+              </div>
+            ))}
+          </div>
+          <div className="border-t border-white/8 p-3">
+            <button
+              type="button"
+              onClick={onHelp}
+              className="flex min-h-11 w-full cursor-pointer items-center gap-3 rounded-lg px-3 text-sm text-[#9c92a5] transition hover:bg-white/5 hover:text-white"
+            >
+              <DashboardIcon name="help" className="size-[17px]" />
+              Documentation
+            </button>
+          </div>
         </aside>
 
-        <main className="min-w-0">
+        <main className="mx-auto min-w-0 max-w-[1320px]">
           <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
             <div>
               <p className="flex items-center gap-2 text-xs text-[#887d90]">
