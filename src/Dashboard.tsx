@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useRef, useState, type PointerEvent } from "react";
 
 type DashboardIconName =
   | "overview"
@@ -988,6 +988,77 @@ function ModulePage({ item }: { item: NavItem }) {
   );
 }
 
+function PageScrollIndicator() {
+  const [metrics, setMetrics] = useState({
+    top: 8,
+    height: 48,
+    maxScroll: 0,
+    travel: 0,
+    progress: 0,
+  });
+  const drag = useRef<{ y: number; scroll: number } | null>(null);
+
+  useEffect(() => {
+    const update = () => {
+      const viewport = window.innerHeight;
+      const pageHeight = document.documentElement.scrollHeight;
+      const maxScroll = Math.max(0, pageHeight - viewport);
+      const height = Math.max(42, Math.min(120, (viewport / pageHeight) * viewport));
+      const travel = Math.max(0, viewport - height - 16);
+      const progress = maxScroll > 0 ? window.scrollY / maxScroll : 0;
+      setMetrics({
+        top: 8 + travel * progress,
+        height,
+        maxScroll,
+        travel,
+        progress,
+      });
+    };
+
+    update();
+    window.addEventListener("scroll", update, { passive: true });
+    window.addEventListener("resize", update);
+    return () => {
+      window.removeEventListener("scroll", update);
+      window.removeEventListener("resize", update);
+    };
+  }, []);
+
+  const startDrag = (event: PointerEvent<HTMLButtonElement>) => {
+    drag.current = { y: event.clientY, scroll: window.scrollY };
+    event.currentTarget.setPointerCapture(event.pointerId);
+  };
+  const moveDrag = (event: PointerEvent<HTMLButtonElement>) => {
+    if (!drag.current || metrics.travel === 0) return;
+    const nextScroll =
+      drag.current.scroll + ((event.clientY - drag.current.y) / metrics.travel) * metrics.maxScroll;
+    window.scrollTo({ top: nextScroll });
+  };
+  const stopDrag = () => {
+    drag.current = null;
+  };
+
+  if (metrics.maxScroll === 0) return null;
+
+  return (
+    <button
+      type="button"
+      role="scrollbar"
+      aria-label="Page scroll position"
+      aria-orientation="vertical"
+      aria-valuemin={0}
+      aria-valuemax={100}
+      aria-valuenow={Math.round(metrics.progress * 100)}
+      onPointerDown={startDrag}
+      onPointerMove={moveDrag}
+      onPointerUp={stopDrag}
+      onPointerCancel={stopDrag}
+      className="orbit-page-thumb fixed right-[3px] z-[80] w-[4px] cursor-grab rounded-full border-0 p-0 active:cursor-grabbing"
+      style={{ top: metrics.top, height: metrics.height }}
+    />
+  );
+}
+
 export default function DashboardPage({
   onLogout,
   onHelp,
@@ -1018,9 +1089,14 @@ export default function DashboardPage({
     setAccess(nextAccess);
     setActiveId(nextAccess.allowedSections[0] ?? "overview");
   };
+  useEffect(() => {
+    document.documentElement.classList.add("orbit-dashboard-scroll");
+    return () => document.documentElement.classList.remove("orbit-dashboard-scroll");
+  }, []);
 
   return (
     <div className="dashboard-shell min-h-svh text-[#f1edf5]">
+      <PageScrollIndicator />
       <div aria-hidden="true" className="dashboard-orbit-ambient">
         <span />
         <span />

@@ -167,6 +167,33 @@ html {
   scrollbar-gutter: auto;
 }
 
+.orbit-dashboard-scroll {
+  scrollbar-width: none;
+}
+
+.orbit-dashboard-scroll::-webkit-scrollbar {
+  display: none;
+}
+
+.orbit-page-thumb {
+  touch-action: none;
+  background: linear-gradient(180deg, #ad8ed2cc, #6c537fcc);
+  box-shadow:
+    0 0 8px #9b75c94d,
+    0 0 1px #dfcaff;
+  transition:
+    width 160ms ease,
+    right 160ms ease,
+    background 160ms ease;
+}
+
+.orbit-page-thumb:hover,
+.orbit-page-thumb:active {
+  right: 2px;
+  width: 6px;
+  background: linear-gradient(180deg, #c3a5e5, #86689d);
+}
+
 .orbit-scrollbar::-webkit-scrollbar,
 html::-webkit-scrollbar {
   width: 5px;
