@@ -133,16 +133,16 @@
   border: 1px solid #ffffff24;
   border-radius: 22px;
   background:
-    radial-gradient(circle at 22% 0%, #d8c7ff18, transparent 31%),
-    linear-gradient(155deg, #ffffff10, #a88bd408 48%, #ffffff05);
+    radial-gradient(circle at 18% 0%, #d8c7ff09, transparent 34%),
+    linear-gradient(155deg, #ffffff0a, #a88bd405 48%, #ffffff04);
   box-shadow:
-    inset 0 1px 0 #ffffff36,
-    inset 1px 0 0 #ffffff12,
+    inset 0 1px 0 #ffffff20,
+    inset 1px 0 0 #ffffff0c,
     inset 0 -1px 0 #8b72ab1f,
-    0 28px 70px #0000005c,
+    0 24px 60px #00000052,
     0 0 0 1px #8b72ad0d;
-  -webkit-backdrop-filter: blur(18px) saturate(155%);
-  backdrop-filter: blur(18px) saturate(155%);
+  -webkit-backdrop-filter: blur(20px) saturate(140%);
+  backdrop-filter: blur(20px) saturate(140%);
 }
 
 .liquid-sidebar::before {
@@ -152,11 +152,12 @@
   inset: 2px;
   border-radius: 20px;
   background:
-    radial-gradient(ellipse at 15% 12%, #ffffff24, transparent 27%),
-    radial-gradient(ellipse at 92% 86%, #a980e51c, transparent 36%),
-    linear-gradient(120deg, #ffffff0a, transparent 38% 64%, #cfb8ff0d);
-  -webkit-backdrop-filter: blur(12px) saturate(175%);
-  backdrop-filter: blur(12px) saturate(175%);
+    radial-gradient(ellipse at 16% 9%, #ffffff0c, transparent 31%),
+    radial-gradient(ellipse at 92% 86%, #a980e512, transparent 40%),
+    linear-gradient(120deg, #ffffff06, transparent 40% 68%, #cfb8ff08);
+  -webkit-backdrop-filter: blur(10px) saturate(145%);
+  backdrop-filter: blur(10px) saturate(145%);
+  opacity: 0.8;
   filter: url("#liquid-distortion");
 }
 
@@ -167,7 +168,7 @@
   inset: 0;
   border-radius: inherit;
   padding: 1px;
-  background: linear-gradient(135deg, #ffffff5c, #ffffff0a 28%, #b692ea2b 72%, #ffffff2e);
+  background: linear-gradient(135deg, #ffffff2b, #ffffff08 30%, #b692ea1c 72%, #ffffff18);
   mask:
     linear-gradient(#000 0 0) content-box,
     linear-gradient(#000 0 0);

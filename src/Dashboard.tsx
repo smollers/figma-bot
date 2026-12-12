@@ -431,7 +431,7 @@ export default function DashboardPage({
             <feDisplacementMap
               in="SourceGraphic"
               in2="softNoise"
-              scale="18"
+              scale="7"
               xChannelSelector="R"
               yChannelSelector="B"
             />
