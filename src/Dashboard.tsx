@@ -151,6 +151,7 @@ function DashboardIcon({ name, className = "" }: { name: DashboardIconName; clas
 type SectionId =
   | "overview"
   | "activity"
+  | "messages"
   | "access"
   | "giveaways"
   | "claims"
@@ -185,6 +186,14 @@ const navItems: NavItem[] = [
     group: "Workspace",
     description: "Administrative and workflow activity.",
     capability: "Limited data",
+  },
+  {
+    id: "messages",
+    label: "Messages",
+    icon: "message",
+    group: "Workspace",
+    description: "Build embeds and configure automated responses.",
+    capability: "Preview",
   },
   {
     id: "access",
@@ -641,6 +650,299 @@ function Overview({ onOpenGiveaways }: { onOpenGiveaways: () => void }) {
   );
 }
 
+type AutoResponse = {
+  id: number;
+  trigger: string;
+  response: string;
+  enabled: boolean;
+};
+
+function MessagesPage() {
+  const [tab, setTab] = useState<"responses" | "builder">("builder");
+  const [responses, setResponses] = useState<AutoResponse[]>([
+    {
+      id: 1,
+      trigger: "!rules",
+      response: "Please review the server rules in #rules before participating.",
+      enabled: true,
+    },
+    {
+      id: 2,
+      trigger: "how do I enter",
+      response: "Open the active giveaway and use its entry button to participate.",
+      enabled: true,
+    },
+  ]);
+  const [embed, setEmbed] = useState({
+    author: "Orbit",
+    title: "Welcome to your server",
+    description:
+      "Hey @member, glad you made it. Read the rules, choose your roles, and enjoy the community.",
+    footer: "You are member #1,204",
+    button: "View rules",
+    color: "#8b6de0",
+  });
+  const fieldClass =
+    "mt-2 min-h-11 w-full rounded-lg border border-white/10 bg-black/20 px-3 text-sm text-[#ece6f0] outline-none transition placeholder:text-[#625a69] focus:border-[#987dd1]/55 focus:ring-2 focus:ring-[#8b6de0]/10";
+
+  const updateEmbed = (key: keyof typeof embed, value: string) => {
+    setEmbed((current) => ({ ...current, [key]: value }));
+  };
+
+  return (
+    <div>
+      <div className="mb-5 flex flex-wrap items-center justify-between gap-4 border-b border-white/8 pb-5">
+        <div className="flex rounded-xl border border-white/8 bg-black/20 p-1">
+          <button
+            type="button"
+            onClick={() => setTab("responses")}
+            className={`inline-flex min-h-10 cursor-pointer items-center gap-2 rounded-lg px-3 text-xs font-semibold transition ${
+              tab === "responses" ? "bg-white/10 text-white" : "text-[#81778a] hover:text-[#c7bdcc]"
+            }`}
+          >
+            <DashboardIcon name="reaction" className="size-4" />
+            Auto responses
+          </button>
+          <button
+            type="button"
+            onClick={() => setTab("builder")}
+            className={`inline-flex min-h-10 cursor-pointer items-center gap-2 rounded-lg px-3 text-xs font-semibold transition ${
+              tab === "builder" ? "bg-white/10 text-white" : "text-[#81778a] hover:text-[#c7bdcc]"
+            }`}
+          >
+            <DashboardIcon name="message" className="size-4" />
+            Embed builder
+          </button>
+        </div>
+        <StatusPill tone="violet">Preview mode</StatusPill>
+      </div>
+
+      {tab === "responses" ? (
+        <section aria-labelledby="auto-responses-title">
+          <div className="mb-5 flex flex-wrap items-end justify-between gap-4">
+            <div>
+              <h2
+                id="auto-responses-title"
+                className="font-display text-2xl font-bold tracking-[-.035em] text-[#f1edf5]"
+              >
+                Auto responses
+              </h2>
+              <p className="mt-2 text-sm text-[#958b9e]">
+                Match a phrase or command and let Orbit reply automatically.
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={() =>
+                setResponses((current) => [
+                  ...current,
+                  {
+                    id: Date.now(),
+                    trigger: "new trigger",
+                    response: "Write an automatic response here.",
+                    enabled: false,
+                  },
+                ])
+              }
+              className="inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-lg border border-[#a186df]/35 bg-[#8b6bd8]/12 px-4 text-sm font-semibold text-[#cbb9ef] transition hover:bg-[#8b6bd8]/20"
+            >
+              <span className="text-lg leading-none">+</span>
+              New response
+            </button>
+          </div>
+
+          <div className="space-y-3">
+            {responses.map((response) => (
+              <article key={response.id} className="dashboard-panel p-4 sm:p-5">
+                <div className="flex items-start gap-4">
+                  <span className="grid size-10 shrink-0 place-items-center rounded-xl border border-white/8 bg-white/[.035] text-[#ad9abb]">
+                    <DashboardIcon name="reaction" className="size-[18px]" />
+                  </span>
+                  <div className="min-w-0 flex-1">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <code className="rounded-md border border-[#9378cc]/25 bg-[#8164bd]/10 px-2 py-1 text-xs text-[#c7b3ec]">
+                        {response.trigger}
+                      </code>
+                      <span className="text-[10px] text-[#726879]">CONTAINS PHRASE</span>
+                    </div>
+                    <p className="mt-3 text-sm leading-6 text-[#b9afbf]">{response.response}</p>
+                  </div>
+                  <button
+                    type="button"
+                    aria-label={`${response.enabled ? "Disable" : "Enable"} ${response.trigger} response`}
+                    aria-pressed={response.enabled}
+                    onClick={() =>
+                      setResponses((current) =>
+                        current.map((item) =>
+                          item.id === response.id ? { ...item, enabled: !item.enabled } : item,
+                        ),
+                      )
+                    }
+                    className={`relative h-7 w-12 shrink-0 cursor-pointer rounded-full border transition ${
+                      response.enabled
+                        ? "border-[#a990e5]/45 bg-[#896bd0]/60"
+                        : "border-white/10 bg-white/[.05]"
+                    }`}
+                  >
+                    <span
+                      className={`absolute top-1 size-[18px] rounded-full bg-white shadow transition-all ${
+                        response.enabled ? "left-[25px]" : "left-1"
+                      }`}
+                    />
+                  </button>
+                </div>
+              </article>
+            ))}
+          </div>
+          <p className="mt-4 text-xs text-[#706677]">
+            Changes are temporary until the messages API is connected.
+          </p>
+        </section>
+      ) : (
+        <section aria-labelledby="embed-builder-title">
+          <div className="mb-5">
+            <h2
+              id="embed-builder-title"
+              className="font-display text-2xl font-bold tracking-[-.035em] text-[#f1edf5]"
+            >
+              Embed builder
+            </h2>
+            <p className="mt-2 text-sm text-[#958b9e]">
+              Compose a Discord embed and see the final message as you type.
+            </p>
+          </div>
+
+          <div className="grid gap-5 xl:grid-cols-[minmax(300px,.78fr)_minmax(480px,1.22fr)]">
+            <div className="dashboard-panel p-5">
+              <div className="flex items-center justify-between border-b border-white/[.065] pb-4">
+                <div>
+                  <h3 className="text-sm font-semibold text-[#eee8f2]">Message content</h3>
+                  <p className="mt-1 text-[11px] text-[#776d7f]">All fields update the preview.</p>
+                </div>
+                <span className="font-mono text-[9px] tracking-[.12em] text-[#756a7e]">DRAFT</span>
+              </div>
+              <div className="mt-5 space-y-4">
+                <label className="block text-xs font-medium text-[#aaa0b1]">
+                  Author
+                  <input
+                    value={embed.author}
+                    onChange={(event) => updateEmbed("author", event.target.value)}
+                    className={fieldClass}
+                    placeholder="Orbit"
+                  />
+                </label>
+                <label className="block text-xs font-medium text-[#aaa0b1]">
+                  Title
+                  <input
+                    value={embed.title}
+                    onChange={(event) => updateEmbed("title", event.target.value)}
+                    className={fieldClass}
+                    placeholder="Embed title"
+                  />
+                </label>
+                <label className="block text-xs font-medium text-[#aaa0b1]">
+                  Description
+                  <textarea
+                    value={embed.description}
+                    onChange={(event) => updateEmbed("description", event.target.value)}
+                    className={`${fieldClass} min-h-28 resize-y py-3`}
+                    placeholder="Write your message"
+                  />
+                </label>
+                <div className="grid gap-4 sm:grid-cols-2">
+                  <label className="block text-xs font-medium text-[#aaa0b1]">
+                    Footer
+                    <input
+                      value={embed.footer}
+                      onChange={(event) => updateEmbed("footer", event.target.value)}
+                      className={fieldClass}
+                      placeholder="Footer text"
+                    />
+                  </label>
+                  <label className="block text-xs font-medium text-[#aaa0b1]">
+                    Button label
+                    <input
+                      value={embed.button}
+                      onChange={(event) => updateEmbed("button", event.target.value)}
+                      className={fieldClass}
+                      placeholder="View rules"
+                    />
+                  </label>
+                </div>
+                <label className="flex items-center justify-between gap-4 rounded-lg border border-white/8 bg-black/15 p-3 text-xs font-medium text-[#aaa0b1]">
+                  Accent color
+                  <span className="flex items-center gap-2 font-mono text-[10px] text-[#857a8e]">
+                    {embed.color.toUpperCase()}
+                    <input
+                      type="color"
+                      value={embed.color}
+                      onChange={(event) => updateEmbed("color", event.target.value)}
+                      className="size-8 cursor-pointer rounded-md border-0 bg-transparent p-0"
+                    />
+                  </span>
+                </label>
+              </div>
+            </div>
+
+            <div className="dashboard-panel overflow-hidden">
+              <div className="flex min-h-12 items-center gap-2 border-b border-white/[.065] bg-black/20 px-4">
+                <span className="text-lg text-[#6f6577]">#</span>
+                <span className="text-sm font-semibold text-[#d8d0dd]">welcome</span>
+                <span className="ml-auto flex items-center gap-2 text-[10px] text-[#716777]">
+                  <span className="size-1.5 rounded-full bg-[#9a7cde]" />
+                  LIVE PREVIEW
+                </span>
+              </div>
+              <div className="discord-preview min-h-[470px] p-5 sm:p-6">
+                <div className="flex items-start gap-3">
+                  <span className="grid size-10 shrink-0 place-items-center rounded-full bg-linear-to-br from-[#9b7ce1] to-[#4f3b75] text-white shadow-[0_0_24px_#896bd04d]">
+                    <DashboardIcon name="orbit" className="size-5" />
+                  </span>
+                  <div className="min-w-0 flex-1">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span className="text-sm font-semibold text-[#f0edf2]">
+                        {embed.author || "Orbit"}
+                      </span>
+                      <span className="rounded bg-[#5865f2] px-1.5 py-0.5 text-[9px] font-bold text-white">
+                        APP
+                      </span>
+                      <span className="text-[10px] text-[#85808a]">Today at 8:42 PM</span>
+                    </div>
+                    <div
+                      className="mt-2 max-w-[560px] rounded-r-md border border-[#34323a] bg-[#17171a] p-4"
+                      style={{ borderLeftWidth: 4, borderLeftColor: embed.color }}
+                    >
+                      <h3 className="text-base font-bold text-[#f2f0f4]">
+                        {embed.title || "Embed title"}
+                      </h3>
+                      <p className="mt-2 whitespace-pre-wrap text-sm leading-6 text-[#d6d2da]">
+                        {embed.description || "Your message will appear here."}
+                      </p>
+                      {embed.footer && (
+                        <p className="mt-4 border-t border-[#34323a] pt-3 text-[11px] text-[#aaa5ae]">
+                          {embed.footer}
+                        </p>
+                      )}
+                      {embed.button && (
+                        <button
+                          type="button"
+                          className="mt-3 min-h-9 cursor-default rounded-md border border-[#39383e] bg-[#26262a] px-3 text-xs font-semibold text-[#e2dee6]"
+                        >
+                          {embed.button} ↗
+                        </button>
+                      )}
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+      )}
+    </div>
+  );
+}
+
 function ModulePage({ item }: { item: NavItem }) {
   const isPlanned = item.status === "Planned";
   return (
@@ -871,6 +1173,8 @@ export default function DashboardPage({
           )}
           {activeId === "overview" ? (
             <Overview onOpenGiveaways={() => setActiveId("giveaways")} />
+          ) : activeId === "messages" ? (
+            <MessagesPage />
           ) : (
             <ModulePage item={activeItem} />
           )}

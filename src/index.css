@@ -150,6 +150,16 @@
     0 14px 36px #0502084d;
 }
 
+.discord-preview {
+  background:
+    radial-gradient(circle at 85% 10%, #8d6ad512, transparent 34%),
+    radial-gradient(circle, #ffffff0c 0 0.7px, transparent 1px), #111114;
+  background-size:
+    auto,
+    24px 24px,
+    auto;
+}
+
 @media (max-width: 1023px) {
   .dashboard-orbit-ambient {
     top: 34vh;
