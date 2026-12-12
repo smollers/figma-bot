@@ -58,44 +58,139 @@
 
 .dashboard-shell {
   background:
-    radial-gradient(ellipse at 80% 4%, #172c38 0%, transparent 36%),
-    radial-gradient(ellipse at 20% 94%, #151d32 0%, transparent 35%), #07131d;
+    radial-gradient(ellipse at 83% 7%, #2a2235 0%, transparent 37%),
+    radial-gradient(ellipse at 16% 96%, #211a2d 0%, transparent 36%),
+    linear-gradient(145deg, #09090c, #100d15 58%, #0b0a0f);
 }
 
 .dashboard-shell::before {
   content: "";
   position: fixed;
   inset: 0;
+  z-index: 0;
   pointer-events: none;
   background-image:
-    linear-gradient(#7f9aab0a 1px, transparent 1px),
-    linear-gradient(90deg, #7f9aab0a 1px, transparent 1px);
-  background-size: 48px 48px;
+    radial-gradient(circle, #d9cbff66 0 0.7px, transparent 1px),
+    linear-gradient(#b9a7d40b 1px, transparent 1px),
+    linear-gradient(90deg, #b9a7d40b 1px, transparent 1px);
+  background-size:
+    43px 43px,
+    52px 52px,
+    52px 52px;
+  background-position:
+    11px 17px,
+    0 0,
+    0 0;
   mask-image: linear-gradient(to bottom, #000, transparent 80%);
 }
 
-.liquid-sidebar {
-  border: 1px solid #6886972e;
-  border-radius: 18px;
-  background:
-    linear-gradient(145deg, #cbe3ee10, transparent 42%),
-    linear-gradient(160deg, #132b39bd, #091923a8);
+.dashboard-orbit-ambient {
+  position: fixed;
+  z-index: 0;
+  top: 13vh;
+  right: -130px;
+  width: min(49vw, 700px);
+  aspect-ratio: 1;
+  pointer-events: none;
+  opacity: 0.22;
+  transform: rotate(-22deg);
+}
+
+.dashboard-orbit-ambient span {
+  position: absolute;
+  inset: 12%;
+  border: 1px solid #bba6e4;
+  border-radius: 50%;
+  transform: scaleY(0.42);
+  box-shadow: 0 0 36px #8c6cc733;
+}
+
+.dashboard-orbit-ambient span:nth-child(2) {
+  inset: 3%;
+  opacity: 0.55;
+}
+
+.dashboard-orbit-ambient span:nth-child(3) {
+  inset: 22%;
+  opacity: 0.7;
+}
+
+.dashboard-orbit-ambient i {
+  position: absolute;
+  top: 48%;
+  left: 48%;
+  width: 4%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: #cab8f5;
   box-shadow:
-    inset 0 1px 0 #ffffff14,
-    inset 0 0 30px #b9d9e408,
-    0 24px 60px #0000003d;
-  -webkit-backdrop-filter: blur(22px) saturate(135%);
-  backdrop-filter: blur(22px) saturate(135%);
+    0 0 26px #a080eb,
+    0 0 80px #8d6bd399;
+}
+
+.liquid-sidebar {
+  isolation: isolate;
+  border: 1px solid #ffffff24;
+  border-radius: 22px;
+  background:
+    radial-gradient(circle at 22% 0%, #d8c7ff18, transparent 31%),
+    linear-gradient(155deg, #ffffff10, #a88bd408 48%, #ffffff05);
+  box-shadow:
+    inset 0 1px 0 #ffffff36,
+    inset 1px 0 0 #ffffff12,
+    inset 0 -1px 0 #8b72ab1f,
+    0 28px 70px #0000005c,
+    0 0 0 1px #8b72ad0d;
+  -webkit-backdrop-filter: blur(18px) saturate(155%);
+  backdrop-filter: blur(18px) saturate(155%);
+}
+
+.liquid-sidebar::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 2px;
+  border-radius: 20px;
+  background:
+    radial-gradient(ellipse at 15% 12%, #ffffff24, transparent 27%),
+    radial-gradient(ellipse at 92% 86%, #a980e51c, transparent 36%),
+    linear-gradient(120deg, #ffffff0a, transparent 38% 64%, #cfb8ff0d);
+  -webkit-backdrop-filter: blur(12px) saturate(175%);
+  backdrop-filter: blur(12px) saturate(175%);
+  filter: url("#liquid-distortion");
+}
+
+.liquid-sidebar::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1px;
+  background: linear-gradient(135deg, #ffffff5c, #ffffff0a 28%, #b692ea2b 72%, #ffffff2e);
+  mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  mask-composite: exclude;
 }
 
 .dashboard-panel {
   position: relative;
-  border: 1px solid #2d4654b3;
+  border: 1px solid #41364db3;
   border-radius: 14px;
-  background: linear-gradient(145deg, #102735d9, #0a1b26e6);
+  background: linear-gradient(145deg, #191420d9, #100d16e8);
   box-shadow:
-    inset 0 1px 0 #ffffff0a,
-    0 14px 36px #020b1138;
+    inset 0 1px 0 #ffffff0d,
+    0 14px 36px #0502084d;
+}
+
+@media (max-width: 1023px) {
+  .dashboard-orbit-ambient {
+    top: 34vh;
+    right: -190px;
+    width: 620px;
+    opacity: 0.14;
+  }
 }
 
 @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {

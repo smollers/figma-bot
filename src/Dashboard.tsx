@@ -233,9 +233,9 @@ function StatusPill({
   tone?: "neutral" | "violet" | "amber";
 }) {
   const tones = {
-    neutral: "border-[#566573]/30 bg-[#8ba0ae]/8 text-[#a9bac5]",
+    neutral: "border-[#756b80]/30 bg-[#b7a9c9]/8 text-[#bdb3c7]",
     violet: "border-[#a68be0]/30 bg-[#8d6fd0]/10 text-[#c8b6ec]",
-    amber: "border-[#d0a653]/30 bg-[#d0a653]/10 text-[#e5c57c]",
+    amber: "border-[#8f819e]/30 bg-[#8f819e]/10 text-[#bfb3c9]",
   };
   return (
     <span
@@ -274,15 +274,15 @@ function Overview() {
       <section aria-labelledby="snapshot-title">
         <div className="mb-4 flex items-end justify-between gap-4">
           <div>
-            <p className="text-sm text-[#8fa3b0]">Live capability snapshot</p>
+            <p className="text-sm text-[#a79ead]">Live capability snapshot</p>
             <h2
               id="snapshot-title"
-              className="mt-1 font-display text-xl font-bold tracking-[-.025em] text-[#edf4f7]"
+              className="mt-1 font-display text-xl font-bold tracking-[-.025em] text-[#f1edf5]"
             >
               Server overview
             </h2>
           </div>
-          <span className="font-mono text-[10px] tracking-[.15em] text-[#748995]">
+          <span className="font-mono text-[10px] tracking-[.15em] text-[#897e93]">
             PREVIEW DATA
           </span>
         </div>
@@ -290,16 +290,16 @@ function Overview() {
           {metrics.map((metric) => (
             <article key={metric.label} className="dashboard-panel min-h-[156px] p-4 sm:p-5">
               <div className="flex items-start justify-between gap-3">
-                <span className="grid size-9 place-items-center rounded-lg border border-[#415766]/50 bg-[#102532] text-[#9db3c1]">
+                <span className="grid size-9 place-items-center rounded-lg border border-[#5b4a6d]/50 bg-[#211929] text-[#c4b4d1]">
                   <DashboardIcon name={metric.icon} className="size-[18px]" />
                 </span>
-                <span className="size-2 rounded-full bg-[#7d8d97] shadow-[0_0_9px_#7d8d9766]" />
+                <span className="size-2 rounded-full bg-[#a08eb1] shadow-[0_0_9px_#a080cb66]" />
               </div>
-              <p className="mt-5 text-xs text-[#8fa3b0]">{metric.label}</p>
-              <p className="mt-1 font-display text-xl font-bold tracking-[-.03em] text-[#edf4f7] sm:text-2xl">
+              <p className="mt-5 text-xs text-[#a79ead]">{metric.label}</p>
+              <p className="mt-1 font-display text-xl font-bold tracking-[-.03em] text-[#f1edf5] sm:text-2xl">
                 {metric.value}
               </p>
-              <p className="mt-1 text-[11px] text-[#708591]">{metric.note}</p>
+              <p className="mt-1 text-[11px] text-[#877d8e]">{metric.note}</p>
             </article>
           ))}
         </div>
@@ -309,38 +309,38 @@ function Overview() {
         <section className="dashboard-panel p-5 sm:p-6" aria-labelledby="health-title">
           <div className="flex items-center justify-between gap-3">
             <div>
-              <p className="text-xs font-semibold text-[#e2ebef]">Connection health</p>
-              <h2 id="health-title" className="mt-1 text-sm text-[#8499a5]">
+              <p className="text-xs font-semibold text-[#ebe5ef]">Connection health</p>
+              <h2 id="health-title" className="mt-1 text-sm text-[#9b91a2]">
                 Current service availability
               </h2>
             </div>
             <StatusPill>Not connected</StatusPill>
           </div>
-          <div className="mt-5 divide-y divide-[#29404e]/55 border-y border-[#29404e]/55">
+          <div className="mt-5 divide-y divide-[#493b54]/55 border-y border-[#493b54]/55">
             {[
               ["Dashboard backend", "Unknown"],
               ["Discord bot", "Unknown"],
               ["Configured server", "Unknown"],
             ].map(([label, value]) => (
               <div key={label} className="flex min-h-14 items-center justify-between gap-4">
-                <span className="flex items-center gap-3 text-sm text-[#becbd2]">
-                  <span className="size-1.5 rounded-full bg-[#758995]" />
+                <span className="flex items-center gap-3 text-sm text-[#cbc2d0]">
+                  <span className="size-1.5 rounded-full bg-[#95889c]" />
                   {label}
                 </span>
-                <span className="font-mono text-[10px] tracking-[.12em] text-[#788e9a]">
+                <span className="font-mono text-[10px] tracking-[.12em] text-[#938899]">
                   {value.toUpperCase()}
                 </span>
               </div>
             ))}
           </div>
-          <p className="mt-4 text-xs leading-5 text-[#708591]">
+          <p className="mt-4 text-xs leading-5 text-[#877d8e]">
             Status will update when the dashboard is connected to the live API.
           </p>
         </section>
 
         <section className="dashboard-panel p-5 sm:p-6" aria-labelledby="workspace-title">
-          <p className="text-xs font-semibold text-[#e2ebef]">Workspace</p>
-          <h2 id="workspace-title" className="mt-1 text-sm text-[#8499a5]">
+          <p className="text-xs font-semibold text-[#ebe5ef]">Workspace</p>
+          <h2 id="workspace-title" className="mt-1 text-sm text-[#9b91a2]">
             Available modules
           </h2>
           <div className="mt-5 space-y-2">
@@ -351,14 +351,14 @@ function Overview() {
             ].map(([label, status, icon]) => (
               <div
                 key={label}
-                className="flex min-h-14 items-center gap-3 rounded-lg border border-[#2b414e]/60 bg-[#0a1922]/45 px-3"
+                className="flex min-h-14 items-center gap-3 rounded-lg border border-[#493b54]/60 bg-[#0d0a11]/45 px-3"
               >
                 <DashboardIcon
                   name={icon as DashboardIconName}
-                  className="size-[17px] text-[#95aeba]"
+                  className="size-[17px] text-[#b5a5c2]"
                 />
-                <span className="text-sm text-[#c6d1d6]">{label}</span>
-                <span className="ml-auto text-[11px] text-[#738894]">{status}</span>
+                <span className="text-sm text-[#d2cad7]">{label}</span>
+                <span className="ml-auto text-[11px] text-[#8e8296]">{status}</span>
               </div>
             ))}
           </div>
@@ -372,28 +372,28 @@ function ModulePage({ item }: { item: NavItem }) {
   const isPlanned = item.status === "Planned";
   return (
     <section className="dashboard-panel overflow-hidden">
-      <div className="border-b border-[#2c4351]/60 p-6 sm:p-8">
-        <span className="grid size-12 place-items-center rounded-xl border border-[#3c5665] bg-[#102632] text-[#acc0ca]">
+      <div className="border-b border-[#4a3c55]/60 p-6 sm:p-8">
+        <span className="grid size-12 place-items-center rounded-xl border border-[#5a4969] bg-[#211929] text-[#c6b7d1]">
           <DashboardIcon name={item.icon} className="size-6" />
         </span>
         <div className="mt-5 flex flex-wrap items-center gap-3">
-          <h2 className="font-display text-2xl font-bold tracking-[-.035em] text-[#edf4f7] sm:text-3xl">
+          <h2 className="font-display text-2xl font-bold tracking-[-.035em] text-[#f1edf5] sm:text-3xl">
             {item.label}
           </h2>
           <StatusPill tone={isPlanned ? "amber" : "violet"}>{item.capability}</StatusPill>
         </div>
-        <p className="mt-3 max-w-xl leading-7 text-[#91a5b0]">{item.description}</p>
+        <p className="mt-3 max-w-xl leading-7 text-[#aaa0b0]">{item.description}</p>
       </div>
       <div className="grid min-h-[300px] place-items-center p-8 text-center">
         <div className="max-w-sm">
           <DashboardIcon
             name={isPlanned ? "clock" : item.icon}
-            className="mx-auto size-8 text-[#718793]"
+            className="mx-auto size-8 text-[#8b8092]"
           />
-          <h3 className="mt-4 font-display text-lg font-bold text-[#dce6ea]">
+          <h3 className="mt-4 font-display text-lg font-bold text-[#e7e0eb]">
             {isPlanned ? "Planned module" : "Ready for live data"}
           </h3>
-          <p className="mt-2 text-sm leading-6 text-[#778c98]">
+          <p className="mt-2 text-sm leading-6 text-[#918697]">
             {isPlanned
               ? "This capability is not exposed by the dashboard API yet. The navigation is reserved for a future release."
               : "This section is prepared for the authenticated API. Connect the backend to load real server data here."}
@@ -416,17 +416,44 @@ export default function DashboardPage({
   const groups = ["Workspace", "Community", "Operations"] as const;
 
   return (
-    <div className="dashboard-shell min-h-svh text-[#e8f1f5]">
-      <header className="sticky top-0 z-50 border-b border-[#29404d]/75 bg-[#07131de8] backdrop-blur-xl">
+    <div className="dashboard-shell min-h-svh text-[#f1edf5]">
+      <svg aria-hidden="true" className="pointer-events-none fixed size-0">
+        <defs>
+          <filter id="liquid-distortion" x="-20%" y="-20%" width="140%" height="140%">
+            <feTurbulence
+              type="fractalNoise"
+              baseFrequency=".012 .038"
+              numOctaves="2"
+              seed="12"
+              result="noise"
+            />
+            <feGaussianBlur in="noise" stdDeviation=".55" result="softNoise" />
+            <feDisplacementMap
+              in="SourceGraphic"
+              in2="softNoise"
+              scale="18"
+              xChannelSelector="R"
+              yChannelSelector="B"
+            />
+          </filter>
+        </defs>
+      </svg>
+      <div aria-hidden="true" className="dashboard-orbit-ambient">
+        <span />
+        <span />
+        <span />
+        <i />
+      </div>
+      <header className="sticky top-0 z-50 border-b border-white/10 bg-[#0b0a0ee8] backdrop-blur-xl">
         <div className="mx-auto flex h-[68px] max-w-[1600px] items-center px-4 sm:px-6 lg:px-8">
           <div className="flex items-center gap-3">
-            <span className="grid size-9 place-items-center rounded-[10px] border border-[#38515f] bg-[#0d202c] text-[#c6b5f2]">
+            <span className="grid size-9 place-items-center rounded-[10px] border border-white/15 bg-white/5 text-[#d6c8ff]">
               <DashboardIcon name="orbit" className="size-[21px]" />
             </span>
             <span className="font-display text-xl font-bold tracking-[-.04em]">
               orbit<span className="text-[#a78ce9]">.</span>
             </span>
-            <span className="ml-2 hidden border-l border-[#304754] pl-4 text-xs text-[#7f949f] sm:inline">
+            <span className="ml-2 hidden border-l border-white/12 pl-4 text-xs text-[#9f96a9] sm:inline">
               Dashboard
             </span>
           </div>
@@ -434,7 +461,7 @@ export default function DashboardPage({
             <button
               type="button"
               onClick={onHelp}
-              className="grid size-11 cursor-pointer place-items-center rounded-lg text-[#8fa4af] transition hover:bg-[#122733] hover:text-white"
+              className="grid size-11 cursor-pointer place-items-center rounded-lg text-[#aaa1b4] transition hover:bg-white/8 hover:text-white"
               aria-label="Open documentation"
             >
               <DashboardIcon name="help" className="size-[18px]" />
@@ -442,7 +469,7 @@ export default function DashboardPage({
             <button
               type="button"
               onClick={onLogout}
-              className="inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-lg px-3 text-sm text-[#8fa4af] transition hover:bg-[#122733] hover:text-white"
+              className="inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-lg px-3 text-sm text-[#aaa1b4] transition hover:bg-white/8 hover:text-white"
             >
               <DashboardIcon name="logout" className="size-[18px]" />
               <span className="hidden sm:inline">Sign out</span>
@@ -451,20 +478,20 @@ export default function DashboardPage({
         </div>
       </header>
 
-      <div className="border-b border-[#29404d]/60 bg-[#091923]/80">
+      <div className="relative z-10 border-b border-white/8 bg-[#100e15]/65 backdrop-blur-md">
         <div className="mx-auto flex min-h-[74px] max-w-[1600px] items-center gap-3 px-4 py-3 sm:px-6 lg:px-8">
-          <span className="grid size-10 shrink-0 place-items-center rounded-xl border border-[#344f5e] bg-[#102733] text-[#9eb5c0]">
+          <span className="grid size-10 shrink-0 place-items-center rounded-xl border border-[#51445f] bg-[#1b1624] text-[#c0b4cc]">
             <DashboardIcon name="server" className="size-5" />
           </span>
           <div className="min-w-0">
-            <p className="truncate text-sm font-semibold text-[#e3ecef]">Your Discord server</p>
-            <p className="mt-0.5 flex items-center gap-2 text-xs text-[#788d98]">
-              <span className="size-1.5 rounded-full bg-[#7b8e98]" />
+            <p className="truncate text-sm font-semibold text-[#f0ebf4]">Your Discord server</p>
+            <p className="mt-0.5 flex items-center gap-2 text-xs text-[#988fa1]">
+              <span className="size-1.5 rounded-full bg-[#9a8da5]" />
               Placeholder server · status unknown
             </p>
           </div>
-          <StatusPill tone="amber">Preview</StatusPill>
-          <span className="ml-auto hidden font-mono text-[10px] tracking-[.14em] text-[#657a86] sm:inline">
+          <StatusPill tone="violet">Preview</StatusPill>
+          <span className="ml-auto hidden font-mono text-[10px] tracking-[.14em] text-[#82778d] sm:inline">
             ONE SERVER CONFIGURED
           </span>
         </div>
@@ -472,7 +499,7 @@ export default function DashboardPage({
 
       <nav
         aria-label="Dashboard modules"
-        className="border-b border-[#29404d]/60 bg-[#081720] px-4 py-3 lg:hidden"
+        className="relative z-10 border-b border-white/8 bg-[#0e0c13]/75 px-4 py-3 backdrop-blur-lg lg:hidden"
       >
         <div className="flex gap-2 overflow-x-auto pb-1">
           {navItems.map((item) => (
@@ -483,7 +510,7 @@ export default function DashboardPage({
               className={`inline-flex min-h-11 shrink-0 cursor-pointer items-center gap-2 rounded-lg border px-3 text-sm transition ${
                 activeId === item.id
                   ? "border-[#9b7ddd]/40 bg-[#8f70d1]/15 text-[#e4dafb]"
-                  : "border-[#2b414e]/70 text-[#8fa3af]"
+                  : "border-white/10 bg-white/[.025] text-[#aaa0b1]"
               }`}
             >
               <DashboardIcon name={item.icon} className="size-[17px]" />
@@ -493,11 +520,11 @@ export default function DashboardPage({
         </div>
       </nav>
 
-      <div className="mx-auto grid max-w-[1600px] gap-6 px-4 py-6 sm:px-6 lg:grid-cols-[248px_minmax(0,1fr)] lg:px-8 lg:py-8">
+      <div className="relative z-10 mx-auto grid max-w-[1600px] gap-6 px-4 py-6 sm:px-6 lg:grid-cols-[248px_minmax(0,1fr)] lg:px-8 lg:py-8">
         <aside className="liquid-sidebar sticky top-[100px] hidden max-h-[calc(100svh-124px)] self-start overflow-y-auto p-3 lg:block">
           {groups.map((group) => (
             <div key={group} className="mb-5 last:mb-1">
-              <p className="mb-2 px-3 font-mono text-[9px] tracking-[.17em] text-[#667c88]">
+              <p className="mb-2 px-3 font-mono text-[9px] tracking-[.17em] text-[#84798e]">
                 {group.toUpperCase()}
               </p>
               <div className="space-y-1">
@@ -511,16 +538,16 @@ export default function DashboardPage({
                       className={`group flex min-h-11 w-full cursor-pointer items-center gap-3 rounded-xl px-3 text-left text-sm transition ${
                         activeId === item.id
                           ? "bg-linear-to-r from-[#9a7cda]/22 to-[#6e5aa1]/10 text-[#eee8fb] shadow-[inset_0_0_0_1px_#ad91e633]"
-                          : "text-[#879ca7] hover:bg-white/[.045] hover:text-[#d9e3e7]"
+                          : "text-[#a096aa] hover:bg-white/[.055] hover:text-[#eee8f2]"
                       }`}
                     >
                       <DashboardIcon
                         name={item.icon}
-                        className={`size-[18px] shrink-0 ${activeId === item.id ? "text-[#c5b1f1]" : "text-[#718792] group-hover:text-[#9fb2bc]"}`}
+                        className={`size-[18px] shrink-0 ${activeId === item.id ? "text-[#cdbaf7]" : "text-[#8c8196] group-hover:text-[#b9aec2]"}`}
                       />
                       <span className="truncate">{item.label}</span>
                       {item.status && (
-                        <span className="ml-auto rounded-full border border-[#9b7c3e]/30 px-1.5 py-0.5 text-[8px] font-bold text-[#c8a65f]">
+                        <span className="ml-auto rounded-full border border-[#8c7c9c]/30 px-1.5 py-0.5 text-[8px] font-bold text-[#b3a4c0]">
                           SOON
                         </span>
                       )}
@@ -534,17 +561,17 @@ export default function DashboardPage({
         <main className="min-w-0">
           <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
             <div>
-              <p className="flex items-center gap-2 text-xs text-[#708591]">
+              <p className="flex items-center gap-2 text-xs text-[#887d90]">
                 Your Discord server <span>/</span>{" "}
-                <span className="text-[#9eb1bb]">{activeItem.label}</span>
+                <span className="text-[#b9aec2]">{activeItem.label}</span>
               </p>
-              <h1 className="mt-2 font-display text-3xl font-bold tracking-[-.045em] text-[#edf4f7] sm:text-4xl">
+              <h1 className="mt-2 font-display text-3xl font-bold tracking-[-.045em] text-[#f1edf5] sm:text-4xl">
                 {activeItem.label}
               </h1>
-              <p className="mt-2 text-sm text-[#8398a3]">{activeItem.description}</p>
+              <p className="mt-2 text-sm text-[#9f95a6]">{activeItem.description}</p>
             </div>
-            <span className="flex items-center gap-2 text-xs text-[#758b96]">
-              <span className="size-1.5 rounded-full bg-[#778b95]" />
+            <span className="flex items-center gap-2 text-xs text-[#908597]">
+              <span className="size-1.5 rounded-full bg-[#9689a0]" />
               Last checked: not connected
             </span>
           </div>
