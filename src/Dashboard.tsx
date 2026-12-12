@@ -15,6 +15,7 @@ type DashboardIconName =
   | "message"
   | "voice"
   | "reaction"
+  | "search"
   | "clock"
   | "arrow"
   | "help"
@@ -103,6 +104,12 @@ function DashboardIcon({ name, className = "" }: { name: DashboardIconName; clas
       <>
         <circle cx="12" cy="12" r="9" />
         <path d="M8 10h.01M16 10h.01M8 14s1.5 2 4 2 4-2 4-2" />
+      </>
+    ),
+    search: (
+      <>
+        <circle cx="11" cy="11" r="7" />
+        <path d="m20 20-4-4" />
       </>
     ),
     clock: (
@@ -1164,6 +1171,384 @@ function ModulePage({ item }: { item: NavItem }) {
   );
 }
 
+function DesktopSidebar({
+  visibleItems,
+  activeId,
+  onSelect,
+  onHelp,
+  role,
+  collapsed,
+  onToggleCollapse,
+}: {
+  visibleItems: NavItem[];
+  activeId: SectionId;
+  onSelect: (id: SectionId) => void;
+  onHelp: () => void;
+  role: DashboardRole;
+  collapsed: boolean;
+  onToggleCollapse: () => void;
+}) {
+  const [communityOpen, setCommunityOpen] = useState(true);
+  const [nested, setNested] = useState(false);
+  const [search, setSearch] = useState("");
+  const [tooltip, setTooltip] = useState<{ label: string; top: number } | null>(null);
+  const [previewTop, setPreviewTop] = useState<number | null>(null);
+  const previewTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  useEffect(
+    () => () => {
+      if (previewTimer.current) clearTimeout(previewTimer.current);
+    },
+    [],
+  );
+  const communityIds: SectionId[] = ["access", "giveaways", "claims", "donations"];
+  const communityItems = visibleItems.filter((item) => communityIds.includes(item.id));
+  const itemById = (id: SectionId) => visibleItems.find((item) => item.id === id);
+  const searchableItems = visibleItems.filter((item) =>
+    item.label.toLowerCase().includes(search.trim().toLowerCase()),
+  );
+
+  const showTooltip = (label: string, top: number) => {
+    if (collapsed) setTooltip({ label, top });
+  };
+  const selectItem = (id: SectionId) => {
+    onSelect(id);
+    setSearch("");
+  };
+
+  const navRow = (item: NavItem | undefined, preview = false) => {
+    if (!item) return null;
+    const active = activeId === item.id;
+    return (
+      <button
+        type="button"
+        key={item.id}
+        onClick={() => selectItem(item.id)}
+        onMouseEnter={(event) => {
+          const top = event.currentTarget.getBoundingClientRect().top;
+          showTooltip(item.label, top);
+          if (preview && !collapsed) {
+            if (previewTimer.current) clearTimeout(previewTimer.current);
+            setPreviewTop(top);
+          }
+        }}
+        onMouseLeave={() => {
+          setTooltip(null);
+          if (preview) {
+            previewTimer.current = setTimeout(() => setPreviewTop(null), 120);
+          }
+        }}
+        className={`glass-nav-row group relative flex min-h-11 w-full cursor-pointer items-center rounded-xl transition ${
+          collapsed ? "justify-center px-0" : "gap-3 px-3"
+        } ${
+          active
+            ? "bg-white/[.085] text-white shadow-[inset_0_1px_0_#ffffff12]"
+            : "text-[#a1a1aa] hover:bg-white/[.045] hover:text-white"
+        }`}
+      >
+        <DashboardIcon
+          name={item.icon}
+          className={`size-[18px] shrink-0 transition ${
+            active
+              ? "text-[#84E855] drop-shadow-[0_0_7px_#84E85580]"
+              : "text-[#8e8e96] group-hover:text-[#c9c9ce]"
+          }`}
+        />
+        {!collapsed && (
+          <>
+            <span className="min-w-0 flex-1 truncate text-left text-[13px] font-medium">
+              {item.label}
+            </span>
+            {item.status && (
+              <span className="rounded-full border border-white/10 px-1.5 py-0.5 text-[8px] text-[#85858c]">
+                SOON
+              </span>
+            )}
+          </>
+        )}
+      </button>
+    );
+  };
+
+  return (
+    <>
+      <aside
+        className="liquid-sidebar fixed top-4 bottom-4 left-4 z-[60] hidden flex-col overflow-visible font-[Inter,sans-serif] transition-[width] duration-300 ease-out lg:flex"
+        style={{ width: collapsed ? 68 : 280 }}
+      >
+        <div
+          className={`flex h-[68px] shrink-0 items-center border-b border-white/[.07] ${
+            collapsed ? "justify-center px-2" : "gap-3 px-4"
+          }`}
+        >
+          <span className="grid size-9 shrink-0 place-items-center rounded-xl border border-[#84E855]/25 bg-[#84E855]/10 text-[#84E855] shadow-[0_0_20px_#84E85514]">
+            <DashboardIcon name="orbit" className="size-[21px]" />
+          </span>
+          {!collapsed && (
+            <>
+              <span className="min-w-0 flex-1 truncate text-[16px] font-bold tracking-[-.03em] text-white">
+                Orbit
+              </span>
+              <button
+                type="button"
+                onClick={onToggleCollapse}
+                className="grid size-9 cursor-pointer place-items-center rounded-lg text-[#8f8f97] transition hover:bg-white/[.06] hover:text-white"
+                aria-label="Collapse sidebar"
+              >
+                <DashboardIcon name="arrow" className="size-4 rotate-180" />
+              </button>
+            </>
+          )}
+          {collapsed && (
+            <button
+              type="button"
+              onClick={onToggleCollapse}
+              className="absolute inset-0 cursor-pointer"
+              aria-label="Expand sidebar"
+            />
+          )}
+        </div>
+
+        {!collapsed && (
+          <div className="relative px-3 pt-3">
+            <label className="flex min-h-10 items-center gap-2 rounded-full border border-white/[.07] bg-black/25 px-3 text-[#85858d] transition focus-within:border-white/15 focus-within:text-[#bdbdc3]">
+              <DashboardIcon name="search" className="size-4 shrink-0" />
+              <input
+                value={search}
+                onChange={(event) => setSearch(event.target.value)}
+                className="min-w-0 flex-1 bg-transparent text-xs text-white outline-none placeholder:text-[#77777f]"
+                placeholder="Search"
+              />
+              <span className="rounded-md border border-white/[.07] bg-white/[.035] px-1.5 py-1 font-mono text-[8px] text-[#77777f]">
+                ⌘ F
+              </span>
+            </label>
+            {search && (
+              <div className="absolute top-[58px] right-3 left-3 z-20 rounded-xl border border-white/10 bg-[#151515]/95 p-1.5 shadow-2xl backdrop-blur-2xl">
+                {searchableItems.length > 0 ? (
+                  searchableItems.map((item) => (
+                    <button
+                      type="button"
+                      key={item.id}
+                      onClick={() => selectItem(item.id)}
+                      className="flex min-h-10 w-full cursor-pointer items-center gap-2 rounded-lg px-3 text-left text-xs text-[#b9b9bf] hover:bg-white/[.06] hover:text-white"
+                    >
+                      <DashboardIcon name={item.icon} className="size-4 text-[#84E855]" />
+                      {item.label}
+                    </button>
+                  ))
+                ) : (
+                  <p className="px-3 py-4 text-center text-xs text-[#77777f]">No sections found</p>
+                )}
+              </div>
+            )}
+          </div>
+        )}
+
+        <div className="relative min-h-0 flex-1 overflow-hidden">
+          <div
+            className={`flex h-full w-[200%] transition-transform duration-300 ease-out ${
+              nested && !collapsed ? "-translate-x-1/2" : "translate-x-0"
+            }`}
+          >
+            <div className={`h-full w-1/2 ${collapsed ? "px-2 py-3" : "px-3 py-4"}`}>
+              {!collapsed && (
+                <p className="mb-2 px-3 text-[10px] font-semibold tracking-[.14em] text-[#686870]">
+                  MAIN NAVIGATION
+                </p>
+              )}
+              <div className="space-y-1">
+                {navRow(itemById("overview"))}
+                {navRow(itemById("activity"))}
+
+                {communityItems.length > 0 && (
+                  <div>
+                    <div
+                      className={`group flex min-h-11 items-center rounded-xl text-[#a1a1aa] transition hover:bg-white/[.045] hover:text-white ${
+                        collapsed ? "justify-center" : "px-3"
+                      }`}
+                      onMouseEnter={(event) =>
+                        showTooltip("Community", event.currentTarget.getBoundingClientRect().top)
+                      }
+                      onMouseLeave={() => setTooltip(null)}
+                    >
+                      <DashboardIcon
+                        name="users"
+                        className="size-[18px] shrink-0 text-[#8e8e96] group-hover:text-[#84E855]"
+                      />
+                      {!collapsed && (
+                        <>
+                          <span className="ml-3 min-w-0 flex-1 text-[13px] font-medium">
+                            Community
+                          </span>
+                          <span className="mr-2 size-1.5 rounded-full bg-[#84E855] shadow-[0_0_7px_#84E855]" />
+                          <button
+                            type="button"
+                            onClick={() => setCommunityOpen((open) => !open)}
+                            className="grid size-7 cursor-pointer place-items-center rounded-md text-[#77777f] hover:bg-white/[.06] hover:text-white"
+                            aria-label={`${communityOpen ? "Collapse" : "Expand"} community sections`}
+                          >
+                            <span
+                              className={`text-xs transition-transform ${communityOpen ? "rotate-0" : "rotate-180"}`}
+                            >
+                              ^
+                            </span>
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => setNested(true)}
+                            className="grid size-7 cursor-pointer place-items-center rounded-md text-[#77777f] hover:bg-white/[.06] hover:text-white"
+                            aria-label="Open community panel"
+                          >
+                            <span>›</span>
+                          </button>
+                        </>
+                      )}
+                    </div>
+                    {!collapsed && (
+                      <div
+                        className={`grid transition-[grid-template-rows,opacity] duration-250 ${
+                          communityOpen
+                            ? "grid-rows-[1fr] opacity-100"
+                            : "grid-rows-[0fr] opacity-0"
+                        }`}
+                      >
+                        <div className="overflow-hidden">
+                          <div className="relative mt-1 ml-5 space-y-0.5 border-l border-white/10 pl-4">
+                            {communityItems.map((item, index) => (
+                              <button
+                                type="button"
+                                key={item.id}
+                                onClick={() => selectItem(item.id)}
+                                className={`glass-tree-item relative flex min-h-9 w-full cursor-pointer items-center rounded-lg px-2 text-left text-xs transition ${
+                                  activeId === item.id
+                                    ? "text-white"
+                                    : "text-[#85858d] hover:bg-white/[.04] hover:text-[#d7d7db]"
+                                }`}
+                              >
+                                <span className="absolute top-1/2 -left-4 h-px w-3 bg-white/10" />
+                                <span className="truncate">{item.label}</span>
+                                {index === 0 && (
+                                  <span className="ml-auto grid size-5 place-items-center rounded-full bg-[#84E855] text-[9px] font-bold text-[#10200a]">
+                                    2
+                                  </span>
+                                )}
+                              </button>
+                            ))}
+                          </div>
+                        </div>
+                      </div>
+                    )}
+                  </div>
+                )}
+
+                {navRow(itemById("messages"))}
+                {navRow(itemById("economy"))}
+                {navRow(itemById("audit"), true)}
+                {navRow(itemById("permissions"))}
+              </div>
+            </div>
+
+            <div className="flex h-full w-1/2 flex-col p-3">
+              <button
+                type="button"
+                onClick={() => setNested(false)}
+                className="mb-4 grid size-9 cursor-pointer place-items-center rounded-full border border-white/10 bg-white/[.04] text-[#b4b4ba] transition hover:bg-white/[.08] hover:text-white"
+                aria-label="Back to main navigation"
+              >
+                <DashboardIcon name="arrow" className="size-4 rotate-180" />
+              </button>
+              <p className="px-2 text-[10px] font-semibold tracking-[.14em] text-[#686870]">
+                COMMUNITY
+              </p>
+              <h3 className="mt-2 px-2 text-lg font-bold text-white">Community tools</h3>
+              <p className="mt-1 px-2 text-xs leading-5 text-[#85858d]">
+                Manage access, giveaways, claims, and community records.
+              </p>
+              <div className="mt-5 space-y-1">{communityItems.map((item) => navRow(item))}</div>
+              <button
+                type="button"
+                onClick={() => {
+                  if (communityItems[0]) selectItem(communityItems[0].id);
+                  setNested(false);
+                }}
+                className="mt-auto min-h-11 cursor-pointer rounded-full bg-[#84E855] px-4 text-sm font-bold text-[#10200a] shadow-[0_0_24px_#84E85524] transition hover:brightness-110"
+              >
+                Open community
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div className={`shrink-0 border-t border-white/[.07] ${collapsed ? "p-2" : "p-3"}`}>
+          {!collapsed && (
+            <p className="mb-2 px-3 text-[10px] font-semibold tracking-[.14em] text-[#686870]">
+              UTILITIES
+            </p>
+          )}
+          <div className="space-y-1">
+            {navRow(itemById("settings"))}
+            <button
+              type="button"
+              onClick={onHelp}
+              onMouseEnter={(event) =>
+                showTooltip("Help", event.currentTarget.getBoundingClientRect().top)
+              }
+              onMouseLeave={() => setTooltip(null)}
+              className={`group flex min-h-11 w-full cursor-pointer items-center rounded-xl text-[#a1a1aa] transition hover:bg-white/[.045] hover:text-white ${
+                collapsed ? "justify-center" : "gap-3 px-3"
+              }`}
+            >
+              <DashboardIcon name="help" className="size-[18px] text-[#8e8e96]" />
+              {!collapsed && <span className="text-[13px] font-medium">Help</span>}
+            </button>
+          </div>
+          {!collapsed && (
+            <div className="mt-2 flex items-center gap-2 rounded-xl border border-white/[.06] bg-black/15 px-3 py-2">
+              <span className="size-2 rounded-full bg-[#84E855] shadow-[0_0_8px_#84E855]" />
+              <span className="text-[10px] capitalize text-[#8e8e96]">{role} access</span>
+            </div>
+          )}
+        </div>
+      </aside>
+
+      {tooltip && collapsed && (
+        <div
+          className="fixed left-[96px] z-[90] -translate-y-1/2 rounded-full border border-white/10 bg-[#171717]/80 px-3 py-2 text-xs font-medium text-white shadow-2xl backdrop-blur-2xl"
+          style={{ top: tooltip.top + 22 }}
+        >
+          {tooltip.label}
+        </div>
+      )}
+
+      {previewTop !== null && !collapsed && (
+        <div
+          className="fixed left-[308px] z-[90] w-[220px] rounded-2xl border border-white/10 bg-[#171717]/70 p-4 shadow-2xl backdrop-blur-2xl motion-safe:animate-[enter_180ms_ease-out_both]"
+          style={{ top: Math.min(previewTop, window.innerHeight - 190) }}
+          onMouseEnter={() => {
+            if (previewTimer.current) clearTimeout(previewTimer.current);
+          }}
+          onMouseLeave={() => {
+            previewTimer.current = setTimeout(() => setPreviewTop(null), 120);
+          }}
+        >
+          <div className="flex items-center gap-2">
+            <span className="grid size-8 place-items-center rounded-lg bg-[#84E855]/10 text-[#84E855]">
+              <DashboardIcon name="audit" className="size-4" />
+            </span>
+            <div>
+              <p className="text-xs font-semibold text-white">Audit history</p>
+              <p className="text-[10px] text-[#85858d]">Staff operations</p>
+            </div>
+          </div>
+          <p className="mt-3 text-xs leading-5 text-[#a1a1aa]">
+            Review administrative changes and workflow events for this server.
+          </p>
+        </div>
+      )}
+    </>
+  );
+}
+
 function PageScrollIndicator() {
   const [metrics, setMetrics] = useState({
     top: 8,
@@ -1243,6 +1628,7 @@ export default function DashboardPage({
   onHelp: () => void;
 }) {
   const [activeId, setActiveId] = useState<SectionId>("overview");
+  const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const [access, setAccess] = useState<DashboardAccess>({
     role: "staff",
     allowedSections: navItems.filter((item) => !item.ownerOnly).map((item) => item.id),
@@ -1256,7 +1642,6 @@ export default function DashboardPage({
         : navItems.filter((item) => !item.ownerOnly && access.allowedSections.includes(item.id));
   const activeItem =
     visibleNavItems.find((item) => item.id === activeId) ?? visibleNavItems[0] ?? navItems[0];
-  const groups = ["Workspace", "Community", "Operations"] as const;
   const switchRolePreview = (role: "owner" | "staff" | "member") => {
     const nextAccess: DashboardAccess =
       role === "owner"
@@ -1287,7 +1672,20 @@ export default function DashboardPage({
         <span />
         <i />
       </div>
-      <header className="sticky top-0 z-50 border-b border-white/10 bg-[#0b0a0ee8] backdrop-blur-xl lg:pl-[248px]">
+      <DesktopSidebar
+        visibleItems={visibleNavItems}
+        activeId={activeId}
+        onSelect={setActiveId}
+        onHelp={onHelp}
+        role={access.role}
+        collapsed={sidebarCollapsed}
+        onToggleCollapse={() => setSidebarCollapsed((collapsed) => !collapsed)}
+      />
+      <header
+        className={`sticky top-0 z-50 border-b border-white/10 bg-[#0b0a0ee8] backdrop-blur-xl transition-[padding] duration-300 ${
+          sidebarCollapsed ? "lg:pl-[100px]" : "lg:pl-[312px]"
+        }`}
+      >
         <div className="mx-auto flex h-[68px] max-w-[1600px] items-center px-4 sm:px-6 lg:px-8">
           <div className="flex items-center gap-3 lg:hidden">
             <span className="grid size-9 place-items-center rounded-[10px] border border-white/15 bg-white/5 text-[#d6c8ff]">
@@ -1392,84 +1790,11 @@ export default function DashboardPage({
         </div>
       </nav>
 
-      <div className="relative z-10 mx-auto max-w-[1600px] px-4 py-6 sm:px-6 lg:max-w-none lg:px-8 lg:py-8 lg:pl-[280px]">
-        <aside className="liquid-sidebar fixed inset-y-0 left-0 z-[60] hidden w-[248px] flex-col lg:flex">
-          <div className="flex h-[68px] shrink-0 items-center gap-3 border-b border-white/8 px-5">
-            <span className="grid size-9 place-items-center rounded-[10px] border border-white/15 bg-white/5 text-[#d6c8ff]">
-              <DashboardIcon name="orbit" className="size-[21px]" />
-            </span>
-            <span className="font-display text-xl font-bold tracking-[-.04em]">
-              orbit<span className="text-[#a78ce9]">.</span>
-            </span>
-          </div>
-          <div className="border-b border-white/8 p-3">
-            <div className="flex items-center gap-3 rounded-xl bg-white/[.035] p-3">
-              <span className="grid size-9 shrink-0 place-items-center rounded-lg border border-[#51445f] bg-[#1b1624]/80 text-[#c0b4cc]">
-                <DashboardIcon name="server" className="size-[17px]" />
-              </span>
-              <div className="min-w-0">
-                <p className="truncate text-xs font-semibold text-[#eee8f2]">Your Discord server</p>
-                <p className="mt-1 flex items-center gap-1.5 text-[10px] text-[#8e8495]">
-                  <span className="size-1.5 rounded-full bg-[#95899f]" />
-                  {access.role === "owner"
-                    ? "Owner access"
-                    : isStaff
-                      ? "Staff access"
-                      : "Member access"}
-                </p>
-              </div>
-            </div>
-          </div>
-          <div className="orbit-scrollbar min-h-0 flex-1 overflow-y-auto px-3 py-4">
-            {groups.map((group) => {
-              const groupItems = visibleNavItems.filter((item) => item.group === group);
-              if (groupItems.length === 0) return null;
-              return (
-                <div key={group} className="mb-5 last:mb-1">
-                  <p className="mb-2 px-3 font-mono text-[9px] tracking-[.17em] text-[#84798e]">
-                    {group.toUpperCase()}
-                  </p>
-                  <div className="space-y-1">
-                    {groupItems.map((item) => (
-                      <button
-                        type="button"
-                        key={item.id}
-                        onClick={() => setActiveId(item.id)}
-                        className={`group flex min-h-10 w-full cursor-pointer items-center gap-3 rounded-lg px-3 text-left text-[13px] transition ${
-                          activeId === item.id
-                            ? "bg-white/[.09] text-[#f2edf6] shadow-[inset_0_0_0_1px_#ffffff0d]"
-                            : "text-[#9c92a5] hover:bg-white/[.045] hover:text-[#eee8f2]"
-                        }`}
-                      >
-                        <DashboardIcon
-                          name={item.icon}
-                          className={`size-[17px] shrink-0 ${activeId === item.id ? "text-[#cdbaf7]" : "text-[#84798e] group-hover:text-[#b9aec2]"}`}
-                        />
-                        <span className="truncate">{item.label}</span>
-                        {item.status && (
-                          <span className="ml-auto rounded-full border border-[#8c7c9c]/30 px-1.5 py-0.5 text-[8px] font-bold text-[#b3a4c0]">
-                            SOON
-                          </span>
-                        )}
-                      </button>
-                    ))}
-                  </div>
-                </div>
-              );
-            })}
-          </div>
-          <div className="border-t border-white/8 p-3">
-            <button
-              type="button"
-              onClick={onHelp}
-              className="flex min-h-11 w-full cursor-pointer items-center gap-3 rounded-lg px-3 text-sm text-[#9c92a5] transition hover:bg-white/5 hover:text-white"
-            >
-              <DashboardIcon name="help" className="size-[17px]" />
-              Documentation
-            </button>
-          </div>
-        </aside>
-
+      <div
+        className={`relative z-10 mx-auto max-w-[1600px] px-4 py-6 transition-[padding] duration-300 sm:px-6 lg:max-w-none lg:px-8 lg:py-8 ${
+          sidebarCollapsed ? "lg:pl-[100px]" : "lg:pl-[312px]"
+        }`}
+      >
         <main className="mx-auto min-w-0 max-w-[1320px]">
           {activeId !== "overview" && (
             <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
