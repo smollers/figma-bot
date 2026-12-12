@@ -181,6 +181,73 @@ function OrbitalArtwork() {
   );
 }
 
+function MeteorStream() {
+  const meteors = [
+    { delay: "-1.5s", duration: "7.5s", size: 2.4 },
+    { delay: "-5.8s", duration: "9.2s", size: 1.8 },
+    { delay: "-3.2s", duration: "11s", size: 1.4 },
+    { delay: "-8.6s", duration: "12.5s", size: 1.1 },
+  ];
+
+  return (
+    <svg
+      aria-hidden="true"
+      viewBox="0 0 1440 820"
+      preserveAspectRatio="none"
+      className="pointer-events-none absolute inset-0 z-0 h-full w-full overflow-visible"
+    >
+      <defs>
+        <linearGradient id="meteor-line" x1="0" y1="1" x2="1" y2="0">
+          <stop offset="0" stopColor="#8e70e9" stopOpacity="0" />
+          <stop offset=".24" stopColor="#a993ee" stopOpacity=".28" />
+          <stop offset=".68" stopColor="#d3c7ff" stopOpacity=".5" />
+          <stop offset="1" stopColor="#a789f2" stopOpacity="0" />
+        </linearGradient>
+        <filter id="meteor-glow" x="-300%" y="-300%" width="700%" height="700%">
+          <feGaussianBlur stdDeviation="3.5" />
+        </filter>
+      </defs>
+      <path
+        d="M-80 720 C 230 250, 690 110, 1510 265"
+        fill="none"
+        stroke="url(#meteor-line)"
+        strokeWidth="1"
+        strokeDasharray="1 11"
+        strokeLinecap="round"
+      />
+      <path
+        d="M-60 742 C 260 292, 720 135, 1490 290"
+        fill="none"
+        stroke="url(#meteor-line)"
+        strokeWidth=".6"
+        strokeDasharray=".5 18"
+        strokeLinecap="round"
+        opacity=".45"
+      />
+      {meteors.map((meteor) => (
+        <g key={meteor.delay} className="meteor-comet">
+          <circle r={meteor.size * 3.6} fill="#a886ff" opacity=".24" filter="url(#meteor-glow)">
+            <animateMotion
+              dur={meteor.duration}
+              begin={meteor.delay}
+              repeatCount="indefinite"
+              path="M-80 720 C 230 250, 690 110, 1510 265"
+            />
+          </circle>
+          <circle r={meteor.size} fill="#eee9ff">
+            <animateMotion
+              dur={meteor.duration}
+              begin={meteor.delay}
+              repeatCount="indefinite"
+              path="M-80 720 C 230 250, 690 110, 1510 265"
+            />
+          </circle>
+        </g>
+      ))}
+    </svg>
+  );
+}
+
 const panels = {
   login: {
     title: "Discord sign-in preview",
@@ -210,7 +277,7 @@ export default function App() {
     dialog.current?.showModal();
   };
   useEffect(() => {
-    const points = Array.from({ length: 11 }, () => ({ x: 0, y: 0 }));
+    const points = Array.from({ length: 8 }, () => ({ x: 0, y: 0 }));
     let animationFrame = 0;
 
     const animateParticles = () => {
@@ -224,7 +291,7 @@ export default function App() {
         particleRefs.current.forEach((particle, index) => {
           if (!particle) return;
           particle.style.transform = `translate3d(${points[index].x}px, ${points[index].y}px, 0)`;
-          particle.style.opacity = pointer.current.active ? `${1 - index * 0.075}` : "0";
+          particle.style.opacity = pointer.current.active ? `${0.42 - index * 0.045}` : "0";
         });
       }
       animationFrame = requestAnimationFrame(animateParticles);
@@ -274,7 +341,7 @@ export default function App() {
         className="orbit-spotlight pointer-events-none absolute inset-0 -z-10"
       />
       <div aria-hidden="true" className="particle-trail pointer-events-none absolute inset-0 z-30">
-        {Array.from({ length: 11 }, (_, index) => (
+        {Array.from({ length: 8 }, (_, index) => (
           <span
             key={index}
             ref={(node) => {
@@ -282,12 +349,13 @@ export default function App() {
             }}
             style={
               {
-                "--particle-size": `${Math.max(2.5, 7 - index * 0.42)}px`,
+                "--particle-size": `${Math.max(1.6, 4.2 - index * 0.38)}px`,
               } as React.CSSProperties
             }
           />
         ))}
       </div>
+      <MeteorStream />
       <header className="relative border-b border-white/10">
         <div className="mx-auto flex h-[72px] max-w-[1512px] items-center justify-between px-6 sm:px-10 lg:px-14">
           <div className="flex items-center gap-3">
