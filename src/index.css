@@ -163,35 +163,49 @@
 .orbit-scrollbar,
 html {
   scrollbar-width: thin;
-  scrollbar-color: #77608f transparent;
+  scrollbar-color: #705984 transparent;
+  scrollbar-gutter: auto;
 }
 
 .orbit-scrollbar::-webkit-scrollbar,
 html::-webkit-scrollbar {
-  width: 7px;
-  height: 7px;
+  width: 5px;
+  height: 5px;
+  background: transparent;
 }
 
 .orbit-scrollbar::-webkit-scrollbar-track,
-html::-webkit-scrollbar-track {
+html::-webkit-scrollbar-track,
+.orbit-scrollbar::-webkit-scrollbar-track-piece,
+html::-webkit-scrollbar-track-piece {
   background: transparent;
+  border: 0;
+  box-shadow: none;
 }
 
 .orbit-scrollbar::-webkit-scrollbar-thumb,
 html::-webkit-scrollbar-thumb {
-  border: 2px solid transparent;
+  border: 0;
   border-radius: 999px;
-  background: linear-gradient(180deg, #9b7ac4, #5b466f) padding-box;
+  background: #705984b3;
+  box-shadow: inset 0 0 0 1px #c7a9e51c;
 }
 
 .orbit-scrollbar::-webkit-scrollbar-thumb:hover,
 html::-webkit-scrollbar-thumb:hover {
-  background: linear-gradient(180deg, #bea0e5, #765b91) padding-box;
+  background: #9a7ab8d9;
 }
 
 .orbit-scrollbar::-webkit-scrollbar-corner,
 html::-webkit-scrollbar-corner {
   background: transparent;
+}
+
+@layer base {
+  html,
+  body {
+    background-color: #0b0a0f;
+  }
 }
 
 @media (max-width: 1023px) {
