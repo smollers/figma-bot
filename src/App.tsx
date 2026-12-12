@@ -190,61 +190,123 @@ function MeteorStream() {
   ];
 
   return (
-    <svg
-      aria-hidden="true"
-      viewBox="0 0 1440 820"
-      preserveAspectRatio="none"
-      className="pointer-events-none absolute inset-0 z-0 h-full w-full overflow-visible"
-    >
-      <defs>
-        <linearGradient id="meteor-line" x1="0" y1="1" x2="1" y2="0">
-          <stop offset="0" stopColor="#8e70e9" stopOpacity="0" />
-          <stop offset=".24" stopColor="#a993ee" stopOpacity=".28" />
-          <stop offset=".68" stopColor="#d3c7ff" stopOpacity=".5" />
-          <stop offset="1" stopColor="#a789f2" stopOpacity="0" />
-        </linearGradient>
-        <filter id="meteor-glow" x="-300%" y="-300%" width="700%" height="700%">
-          <feGaussianBlur stdDeviation="3.5" />
-        </filter>
-      </defs>
-      <path
-        d="M-80 720 C 230 250, 690 110, 1510 265"
-        fill="none"
-        stroke="url(#meteor-line)"
-        strokeWidth="1"
-        strokeDasharray="1 11"
-        strokeLinecap="round"
-      />
-      <path
-        d="M-60 742 C 260 292, 720 135, 1490 290"
-        fill="none"
-        stroke="url(#meteor-line)"
-        strokeWidth=".6"
-        strokeDasharray=".5 18"
-        strokeLinecap="round"
-        opacity=".45"
-      />
-      {meteors.map((meteor) => (
-        <g key={meteor.delay} className="meteor-comet">
-          <circle r={meteor.size * 3.6} fill="#a886ff" opacity=".24" filter="url(#meteor-glow)">
-            <animateMotion
-              dur={meteor.duration}
-              begin={meteor.delay}
-              repeatCount="indefinite"
-              path="M-80 720 C 230 250, 690 110, 1510 265"
-            />
-          </circle>
-          <circle r={meteor.size} fill="#eee9ff">
-            <animateMotion
-              dur={meteor.duration}
-              begin={meteor.delay}
-              repeatCount="indefinite"
-              path="M-80 720 C 230 250, 690 110, 1510 265"
-            />
-          </circle>
-        </g>
-      ))}
-    </svg>
+    <>
+      <svg
+        aria-hidden="true"
+        viewBox="0 0 1440 820"
+        preserveAspectRatio="none"
+        className="pointer-events-none absolute inset-0 z-0 hidden h-full w-full overflow-visible sm:block"
+      >
+        <defs>
+          <linearGradient id="meteor-line" x1="0" y1="1" x2="1" y2="0">
+            <stop offset="0" stopColor="#8e70e9" stopOpacity="0" />
+            <stop offset=".24" stopColor="#a993ee" stopOpacity=".28" />
+            <stop offset=".68" stopColor="#d3c7ff" stopOpacity=".5" />
+            <stop offset="1" stopColor="#a789f2" stopOpacity="0" />
+          </linearGradient>
+          <filter id="meteor-glow" x="-300%" y="-300%" width="700%" height="700%">
+            <feGaussianBlur stdDeviation="3.5" />
+          </filter>
+        </defs>
+        <path
+          d="M-80 720 C 230 250, 690 110, 1510 265"
+          fill="none"
+          stroke="url(#meteor-line)"
+          strokeWidth="1"
+          strokeDasharray="1 11"
+          strokeLinecap="round"
+        />
+        <path
+          d="M-60 742 C 260 292, 720 135, 1490 290"
+          fill="none"
+          stroke="url(#meteor-line)"
+          strokeWidth=".6"
+          strokeDasharray=".5 18"
+          strokeLinecap="round"
+          opacity=".45"
+        />
+        {meteors.map((meteor) => (
+          <g key={meteor.delay} className="meteor-comet">
+            <circle r={meteor.size * 3.6} fill="#a886ff" opacity=".24" filter="url(#meteor-glow)">
+              <animateMotion
+                dur={meteor.duration}
+                begin={meteor.delay}
+                repeatCount="indefinite"
+                path="M-80 720 C 230 250, 690 110, 1510 265"
+              />
+            </circle>
+            <circle r={meteor.size} fill="#eee9ff">
+              <animateMotion
+                dur={meteor.duration}
+                begin={meteor.delay}
+                repeatCount="indefinite"
+                path="M-80 720 C 230 250, 690 110, 1510 265"
+              />
+            </circle>
+          </g>
+        ))}
+      </svg>
+      <svg
+        aria-hidden="true"
+        viewBox="0 0 412 917"
+        preserveAspectRatio="none"
+        className="pointer-events-none absolute inset-0 z-0 h-full w-full overflow-visible sm:hidden"
+      >
+        <defs>
+          <linearGradient id="meteor-line-mobile" x1="0" y1="1" x2="1" y2="0">
+            <stop offset="0" stopColor="#8e70e9" stopOpacity="0" />
+            <stop offset=".38" stopColor="#b29cf4" stopOpacity=".3" />
+            <stop offset=".72" stopColor="#d3c7ff" stopOpacity=".42" />
+            <stop offset="1" stopColor="#a789f2" stopOpacity="0" />
+          </linearGradient>
+          <filter id="meteor-glow-mobile" x="-300%" y="-300%" width="700%" height="700%">
+            <feGaussianBlur stdDeviation="2.5" />
+          </filter>
+        </defs>
+        <path
+          d="M-35 725 C 85 560, 280 525, 452 665"
+          fill="none"
+          stroke="url(#meteor-line-mobile)"
+          strokeWidth=".8"
+          strokeDasharray="1 10"
+          strokeLinecap="round"
+        />
+        <path
+          d="M-20 745 C 110 585, 295 550, 440 685"
+          fill="none"
+          stroke="url(#meteor-line-mobile)"
+          strokeWidth=".5"
+          strokeDasharray=".5 17"
+          strokeLinecap="round"
+          opacity=".38"
+        />
+        {meteors.slice(0, 2).map((meteor) => (
+          <g key={`mobile-${meteor.delay}`} className="meteor-comet">
+            <circle
+              r={meteor.size * 3}
+              fill="#a886ff"
+              opacity=".2"
+              filter="url(#meteor-glow-mobile)"
+            >
+              <animateMotion
+                dur={meteor.duration}
+                begin={meteor.delay}
+                repeatCount="indefinite"
+                path="M-35 725 C 85 560, 280 525, 452 665"
+              />
+            </circle>
+            <circle r={meteor.size * 0.85} fill="#eee9ff">
+              <animateMotion
+                dur={meteor.duration}
+                begin={meteor.delay}
+                repeatCount="indefinite"
+                path="M-35 725 C 85 560, 280 525, 452 665"
+              />
+            </circle>
+          </g>
+        ))}
+      </svg>
+    </>
   );
 }
 
@@ -410,8 +472,7 @@ export default function App() {
               onClick={() => show("login")}
               className="group mt-3 flex min-h-[58px] w-full cursor-pointer items-center gap-3 rounded-[12px] border border-[#aa98ff] bg-linear-to-r from-[#765ee8] via-[#6b52da] to-[#8c6ff2] px-4 text-left text-[15px] font-bold text-white shadow-[0_8px_28px_#765ee84d,inset_0_1px_0_#ffffff40] transition hover:border-[#c7bbff] hover:brightness-110 hover:shadow-[0_10px_34px_#896eff66,inset_0_1px_0_#ffffff50] active:scale-[.985] focus-visible:outline-[#d5c4ff]"
             >
-              <Icon name="discord" className="size-5 shrink-0 text-white" /> Continue with
-              Discord{" "}
+              <Icon name="discord" className="size-5 shrink-0 text-white" /> Continue with Discord{" "}
               <Icon
                 name="arrow"
                 className="ml-auto size-[19px] shrink-0 text-white transition-transform group-hover:translate-x-0.5"
@@ -426,7 +487,7 @@ export default function App() {
 
         <div
           aria-hidden="true"
-          className="relative mx-auto mt-6 w-full max-w-[680px] self-center lg:mt-0"
+          className="relative mx-auto -mt-2 w-full max-w-[680px] self-center sm:mt-2 lg:mt-0"
         >
           <div className="orbit-visual relative">
             <OrbitalArtwork />
