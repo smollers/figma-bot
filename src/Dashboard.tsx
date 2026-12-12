@@ -12,6 +12,9 @@ type DashboardIconName =
   | "settings"
   | "bot"
   | "server"
+  | "message"
+  | "voice"
+  | "reaction"
   | "clock"
   | "arrow"
   | "help"
@@ -82,6 +85,24 @@ function DashboardIcon({ name, className = "" }: { name: DashboardIconName; clas
         <rect x="3" y="4" width="18" height="6" rx="2" />
         <rect x="3" y="14" width="18" height="6" rx="2" />
         <path d="M7 7h.01M7 17h.01M17 7h1M17 17h1" />
+      </>
+    ),
+    message: (
+      <>
+        <path d="M21 15a4 4 0 0 1-4 4H8l-5 3V7a4 4 0 0 1 4-4h10a4 4 0 0 1 4 4v8Z" />
+        <path d="M8 9h8M8 13h5" />
+      </>
+    ),
+    voice: (
+      <>
+        <rect x="9" y="3" width="6" height="11" rx="3" />
+        <path d="M5 11a7 7 0 0 0 14 0M12 18v3M8 21h8" />
+      </>
+    ),
+    reaction: (
+      <>
+        <circle cx="12" cy="12" r="9" />
+        <path d="M8 10h.01M16 10h.01M8 14s1.5 2 4 2 4-2 4-2" />
       </>
     ),
     clock: (
@@ -334,14 +355,97 @@ function ServerPulseChart() {
   );
 }
 
+type ActivityMetric = {
+  key: "messages" | "voice" | "members" | "reactions";
+  label: string;
+  value: string;
+  change: string | null;
+  icon: DashboardIconName;
+};
+
+type ChannelMetric = {
+  id: string;
+  name: string;
+  value: number;
+  share: number;
+  change: number;
+};
+
+const activityMetrics: ActivityMetric[] = [
+  { key: "messages", label: "Messages", value: "—", change: null, icon: "message" },
+  { key: "voice", label: "Voice time", value: "—", change: null, icon: "voice" },
+  { key: "members", label: "New members", value: "—", change: null, icon: "users" },
+  { key: "reactions", label: "Reactions", value: "—", change: null, icon: "reaction" },
+];
+
+function ChannelRanking({
+  title,
+  description,
+  metricLabel,
+  icon,
+  channels,
+}: {
+  title: string;
+  description: string;
+  metricLabel: string;
+  icon: DashboardIconName;
+  channels: ChannelMetric[];
+}) {
+  return (
+    <section aria-label={title}>
+      <div className="mb-3 flex items-center gap-2">
+        <DashboardIcon name={icon} className="size-4 text-[#a892d3]" />
+        <div>
+          <h2 className="text-sm font-semibold text-[#eee8f2]">{title}</h2>
+          <p className="mt-0.5 text-[11px] text-[#766c7e]">{description}</p>
+        </div>
+      </div>
+      <div className="dashboard-panel overflow-hidden">
+        <div className="grid grid-cols-[minmax(0,1fr)_70px_52px_62px] gap-2 border-b border-white/[.065] px-4 py-3 text-[10px] text-[#7d7385]">
+          <span>Channel</span>
+          <span className="text-right">{metricLabel}</span>
+          <span className="text-right">Share</span>
+          <span className="text-right">Change</span>
+        </div>
+        {channels.length > 0 ? (
+          <div className="divide-y divide-white/[.055]">
+            {channels.map((channel) => (
+              <div
+                key={channel.id}
+                className="grid min-h-12 grid-cols-[minmax(0,1fr)_70px_52px_62px] items-center gap-2 px-4 text-xs"
+              >
+                <span className="truncate font-medium text-[#cfc6d5]"># {channel.name}</span>
+                <span className="text-right text-[#eee8f2]">{channel.value.toLocaleString()}</span>
+                <span className="text-right text-[#95899e]">{channel.share}%</span>
+                <span
+                  className={`text-right ${channel.change >= 0 ? "text-[#75d7aa]" : "text-[#e98999]"}`}
+                >
+                  {channel.change >= 0 ? "+" : ""}
+                  {channel.change}%
+                </span>
+              </div>
+            ))}
+          </div>
+        ) : (
+          <div className="grid min-h-[156px] place-items-center p-6 text-center">
+            <div>
+              <DashboardIcon name={icon} className="mx-auto size-6 text-[#706677]" />
+              <p className="mt-3 text-sm font-medium text-[#aaa0b1]">Awaiting channel data</p>
+              <p className="mt-1 text-xs text-[#6f6577]">
+                Rankings will populate from the backend.
+              </p>
+            </div>
+          </div>
+        )}
+      </div>
+    </section>
+  );
+}
+
 function Overview({ onOpenGiveaways }: { onOpenGiveaways: () => void }) {
   const [period, setPeriod] = useState<"7d" | "30d" | "90d">("30d");
-  const metrics = [
-    { label: "Bot checks", value: "720", change: "+2.4%", icon: "bot" as const },
-    { label: "Connected checks", value: "704", change: "+1.8%", icon: "server" as const },
-    { label: "Giveaway entries", value: "1.2k", change: "+18%", icon: "gift" as const },
-    { label: "Workflow events", value: "84", change: "−6%", icon: "activity" as const },
-  ];
+  const topMessageChannels: ChannelMetric[] = [];
+  const topReactionChannels: ChannelMetric[] = [];
 
   return (
     <>
@@ -381,8 +485,11 @@ function Overview({ onOpenGiveaways }: { onOpenGiveaways: () => void }) {
         </span>
         <span className="text-[11px] text-[#6f6577]">Connect the API for live values</span>
       </div>
-      <section className="grid grid-cols-2 gap-3 xl:grid-cols-4" aria-label="Server metrics">
-        {metrics.map((metric, index) => (
+      <section
+        className="grid grid-cols-2 gap-3 xl:grid-cols-4"
+        aria-label="Server activity metrics"
+      >
+        {activityMetrics.map((metric, index) => (
           <article
             key={metric.label}
             className="dashboard-panel relative min-h-[172px] overflow-hidden p-4"
@@ -392,15 +499,21 @@ function Overview({ onOpenGiveaways }: { onOpenGiveaways: () => void }) {
                 <DashboardIcon name={metric.icon} className="size-4" />
               </span>
               <span className="text-xs text-[#aaa0b1]">{metric.label}</span>
-              <span
-                className={`ml-auto rounded-full px-2 py-1 text-[10px] font-semibold ${
-                  metric.change.startsWith("+")
-                    ? "bg-[#6fd4a5]/10 text-[#75d7aa]"
-                    : "bg-[#e3778b]/10 text-[#e98999]"
-                }`}
-              >
-                {metric.change}
-              </span>
+              {metric.change ? (
+                <span
+                  className={`ml-auto rounded-full px-2 py-1 text-[10px] font-semibold ${
+                    metric.change.startsWith("+")
+                      ? "bg-[#6fd4a5]/10 text-[#75d7aa]"
+                      : "bg-[#e3778b]/10 text-[#e98999]"
+                  }`}
+                >
+                  {metric.change}
+                </span>
+              ) : (
+                <span className="ml-auto rounded-full bg-white/[.045] px-2 py-1 text-[9px] font-semibold text-[#82778b]">
+                  API
+                </span>
+              )}
             </div>
             <p className="relative z-10 mt-5 font-display text-3xl font-bold tracking-[-.045em] text-[#f3eef6]">
               {metric.value}
@@ -414,22 +527,39 @@ function Overview({ onOpenGiveaways }: { onOpenGiveaways: () => void }) {
         <div className="flex flex-wrap items-center justify-between gap-4 border-b border-white/[.065] px-5 py-4">
           <div>
             <h2 id="pulse-title" className="text-sm font-semibold text-[#eee8f2]">
-              Server pulse
+              Server activity
             </h2>
-            <p className="mt-1 text-xs text-[#81778a]">Sample operational activity over {period}</p>
+            <p className="mt-1 text-xs text-[#81778a]">Activity trends over {period}</p>
           </div>
           <div className="flex rounded-lg border border-white/8 bg-black/20 p-1 text-[11px]">
             <span className="rounded-md bg-white/10 px-3 py-2 font-semibold text-[#eee8f2]">
-              Bot
+              Messages
             </span>
-            <span className="px-3 py-2 text-[#756b7e]">Giveaways</span>
-            <span className="px-3 py-2 text-[#756b7e]">Access</span>
+            <span className="px-3 py-2 text-[#756b7e]">Voice</span>
+            <span className="px-3 py-2 text-[#756b7e]">Reactions</span>
           </div>
         </div>
         <div className="px-4 pb-3 sm:px-5">
           <ServerPulseChart />
         </div>
       </section>
+
+      <div className="mt-6 grid gap-5 xl:grid-cols-2">
+        <ChannelRanking
+          title="Top message channels"
+          description={`Highest message volume over ${period}`}
+          metricLabel="Messages"
+          icon="message"
+          channels={topMessageChannels}
+        />
+        <ChannelRanking
+          title="Top reaction channels"
+          description={`Highest reaction volume over ${period}`}
+          metricLabel="Reactions"
+          icon="reaction"
+          channels={topReactionChannels}
+        />
+      </div>
 
       <div className="mt-4 grid gap-4 xl:grid-cols-[.9fr_1.1fr]">
         <section className="dashboard-panel p-5 sm:p-6" aria-labelledby="health-title">
