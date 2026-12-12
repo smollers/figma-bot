@@ -158,7 +158,8 @@ type SectionId =
   | "donations"
   | "audit"
   | "economy"
-  | "settings";
+  | "settings"
+  | "permissions";
 
 type DashboardRole = "owner" | "staff" | "giveaway_manager" | "viewer" | "member";
 
@@ -175,6 +176,7 @@ type NavItem = {
   status?: "Planned";
   description: string;
   capability: string;
+  ownerOnly?: boolean;
 };
 
 const navItems: NavItem[] = [
@@ -241,6 +243,15 @@ const navItems: NavItem[] = [
     group: "Operations",
     description: "Inspect administrative and workflow events.",
     capability: "Staff access",
+  },
+  {
+    id: "permissions",
+    label: "Role visibility",
+    icon: "settings",
+    group: "Operations",
+    description: "Choose which dashboard sections each server role can access.",
+    capability: "Owner only",
+    ownerOnly: true,
   },
   {
     id: "economy",
@@ -952,6 +963,171 @@ function MessagesPage() {
   );
 }
 
+type ConfigurableRole = Exclude<DashboardRole, "owner">;
+
+const roleLabels: Record<ConfigurableRole, string> = {
+  staff: "Staff",
+  giveaway_manager: "Giveaway manager",
+  viewer: "Viewer",
+  member: "Member",
+};
+
+function RoleVisibilityPage() {
+  const configurableSections = navItems.filter((item) => !item.ownerOnly);
+  const [selectedRole, setSelectedRole] = useState<ConfigurableRole>("staff");
+  const [saved, setSaved] = useState(true);
+  const [visibility, setVisibility] = useState<Record<ConfigurableRole, SectionId[]>>({
+    staff: configurableSections.map((item) => item.id),
+    giveaway_manager: ["overview", "giveaways", "claims", "donations"],
+    viewer: ["overview", "claims", "donations"],
+    member: ["overview", "giveaways", "claims", "donations"],
+  });
+
+  const toggleSection = (section: SectionId) => {
+    setVisibility((current) => {
+      const roleSections = current[selectedRole];
+      const nextSections = roleSections.includes(section)
+        ? roleSections.filter((item) => item !== section)
+        : [...roleSections, section];
+      return { ...current, [selectedRole]: nextSections };
+    });
+    setSaved(false);
+  };
+
+  return (
+    <section aria-labelledby="role-visibility-title">
+      <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
+        <div>
+          <div className="flex items-center gap-2">
+            <span className="grid size-9 place-items-center rounded-lg border border-[#9e83dc]/25 bg-[#8c6bd0]/10 text-[#c9b7ee]">
+              <DashboardIcon name="settings" className="size-[18px]" />
+            </span>
+            <StatusPill tone="violet">Owner only</StatusPill>
+          </div>
+          <h2
+            id="role-visibility-title"
+            className="mt-4 font-display text-2xl font-bold tracking-[-.04em] text-[#f2edf6] sm:text-3xl"
+          >
+            Role visibility
+          </h2>
+          <p className="mt-2 max-w-2xl text-sm leading-6 text-[#978d9f]">
+            Control which dashboard sections each role can see. Backend permissions remain
+            authoritative for every action.
+          </p>
+        </div>
+        <button
+          type="button"
+          onClick={() => setSaved(true)}
+          disabled={saved}
+          className="inline-flex min-h-11 cursor-pointer items-center rounded-lg border border-[#a187df]/35 bg-[#8b6bd8]/14 px-4 text-sm font-semibold text-[#cebbf1] transition hover:bg-[#8b6bd8]/22 disabled:cursor-default disabled:border-white/8 disabled:bg-white/[.035] disabled:text-[#746a7b]"
+        >
+          {saved ? "Changes saved" : "Save visibility"}
+        </button>
+      </div>
+
+      <div className="grid gap-5 lg:grid-cols-[230px_minmax(0,1fr)]">
+        <aside className="dashboard-panel self-start overflow-hidden">
+          <div className="border-b border-white/[.065] px-4 py-3">
+            <p className="font-mono text-[9px] tracking-[.16em] text-[#756a7e]">BACKEND ROLES</p>
+          </div>
+          <div className="p-2">
+            {(Object.keys(roleLabels) as ConfigurableRole[]).map((role) => (
+              <button
+                type="button"
+                key={role}
+                onClick={() => setSelectedRole(role)}
+                className={`flex min-h-12 w-full cursor-pointer items-center gap-3 rounded-lg px-3 text-left text-sm transition ${
+                  selectedRole === role
+                    ? "bg-white/[.08] text-[#f0eaf4]"
+                    : "text-[#968b9e] hover:bg-white/[.035] hover:text-[#d8d0dd]"
+                }`}
+              >
+                <span
+                  className={`grid size-7 place-items-center rounded-md border ${
+                    selectedRole === role
+                      ? "border-[#9c82d4]/30 bg-[#8c6bd0]/12 text-[#c9b7ee]"
+                      : "border-white/8 bg-white/[.025] text-[#786e80]"
+                  }`}
+                >
+                  <DashboardIcon name="users" className="size-3.5" />
+                </span>
+                <span>{roleLabels[role]}</span>
+                <span className="ml-auto text-[10px] text-[#706677]">
+                  {visibility[role].length}
+                </span>
+              </button>
+            ))}
+          </div>
+        </aside>
+
+        <div className="dashboard-panel overflow-hidden">
+          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/[.065] px-5 py-4">
+            <div>
+              <h3 className="text-sm font-semibold text-[#eee8f2]">
+                {roleLabels[selectedRole]} sections
+              </h3>
+              <p className="mt-1 text-xs text-[#7d7385]">
+                Checked sections will appear in this role&apos;s navigation.
+              </p>
+            </div>
+            <span className="text-xs text-[#897e91]">
+              {visibility[selectedRole].length} of {configurableSections.length} visible
+            </span>
+          </div>
+          <div className="grid gap-px bg-white/[.055] sm:grid-cols-2">
+            {configurableSections.map((section) => {
+              const checked = visibility[selectedRole].includes(section.id);
+              return (
+                <label
+                  key={section.id}
+                  className="flex min-h-[92px] cursor-pointer items-start gap-3 bg-[#120f17] p-4 transition hover:bg-[#17131d]"
+                >
+                  <span
+                    className={`mt-0.5 grid size-9 shrink-0 place-items-center rounded-lg border transition ${
+                      checked
+                        ? "border-[#a68be0]/35 bg-[#8d6fd0]/12 text-[#cbb9ef]"
+                        : "border-white/8 bg-white/[.025] text-[#716777]"
+                    }`}
+                  >
+                    <DashboardIcon name={section.icon} className="size-[17px]" />
+                  </span>
+                  <span className="min-w-0 flex-1">
+                    <span className="flex items-center gap-2 text-sm font-semibold text-[#d8d0dd]">
+                      {section.label}
+                      {section.status && (
+                        <span className="rounded-full border border-white/8 px-1.5 py-0.5 text-[8px] text-[#776c7f]">
+                          PLANNED
+                        </span>
+                      )}
+                    </span>
+                    <span className="mt-1 block text-xs leading-5 text-[#786e80]">
+                      {section.description}
+                    </span>
+                  </span>
+                  <input
+                    type="checkbox"
+                    checked={checked}
+                    onChange={() => toggleSection(section.id)}
+                    className="mt-1 size-4 shrink-0 cursor-pointer accent-[#9577d8]"
+                    aria-label={`Show ${section.label} for ${roleLabels[selectedRole]}`}
+                  />
+                </label>
+              );
+            })}
+          </div>
+          <div className="border-t border-white/[.065] px-5 py-4">
+            <p className="flex items-start gap-2 text-xs leading-5 text-[#776d7f]">
+              <DashboardIcon name="users" className="mt-0.5 size-4 shrink-0 text-[#9f8bc5]" />
+              Visibility does not grant API permission. The backend must validate the signed-in role
+              on every protected request.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
+
 function ModulePage({ item }: { item: NavItem }) {
   const isPlanned = item.status === "Planned";
   return (
@@ -1069,23 +1245,31 @@ export default function DashboardPage({
   const [activeId, setActiveId] = useState<SectionId>("overview");
   const [access, setAccess] = useState<DashboardAccess>({
     role: "staff",
-    allowedSections: navItems.map((item) => item.id),
+    allowedSections: navItems.filter((item) => !item.ownerOnly).map((item) => item.id),
   });
   const isStaff = access.role === "owner" || access.role === "staff";
-  const visibleNavItems = isStaff
-    ? navItems
-    : navItems.filter((item) => access.allowedSections.includes(item.id));
+  const visibleNavItems =
+    access.role === "owner"
+      ? navItems
+      : access.role === "staff"
+        ? navItems.filter((item) => !item.ownerOnly)
+        : navItems.filter((item) => !item.ownerOnly && access.allowedSections.includes(item.id));
   const activeItem =
     visibleNavItems.find((item) => item.id === activeId) ?? visibleNavItems[0] ?? navItems[0];
   const groups = ["Workspace", "Community", "Operations"] as const;
-  const switchRolePreview = (role: "staff" | "member") => {
+  const switchRolePreview = (role: "owner" | "staff" | "member") => {
     const nextAccess: DashboardAccess =
-      role === "staff"
+      role === "owner"
         ? { role, allowedSections: navItems.map((item) => item.id) }
-        : {
-            role,
-            allowedSections: ["overview", "giveaways", "claims", "donations"],
-          };
+        : role === "staff"
+          ? {
+              role,
+              allowedSections: navItems.filter((item) => !item.ownerOnly).map((item) => item.id),
+            }
+          : {
+              role,
+              allowedSections: ["overview", "giveaways", "claims", "donations"],
+            };
     setAccess(nextAccess);
     setActiveId(nextAccess.allowedSections[0] ?? "overview");
   };
@@ -1128,11 +1312,16 @@ export default function DashboardPage({
                 ROLE PREVIEW
               </span>
               <select
-                value={isStaff ? "staff" : "member"}
-                onChange={(event) => switchRolePreview(event.target.value as "staff" | "member")}
+                value={access.role === "owner" ? "owner" : isStaff ? "staff" : "member"}
+                onChange={(event) =>
+                  switchRolePreview(event.target.value as "owner" | "staff" | "member")
+                }
                 className="min-h-9 cursor-pointer bg-transparent text-xs font-semibold text-[#b7adbd] outline-none"
                 aria-label="Preview dashboard role"
               >
+                <option value="owner" className="bg-[#17131d]">
+                  Owner
+                </option>
                 <option value="staff" className="bg-[#17131d]">
                   Staff
                 </option>
@@ -1222,7 +1411,11 @@ export default function DashboardPage({
                 <p className="truncate text-xs font-semibold text-[#eee8f2]">Your Discord server</p>
                 <p className="mt-1 flex items-center gap-1.5 text-[10px] text-[#8e8495]">
                   <span className="size-1.5 rounded-full bg-[#95899f]" />
-                  {isStaff ? "Staff access" : "Member access"}
+                  {access.role === "owner"
+                    ? "Owner access"
+                    : isStaff
+                      ? "Staff access"
+                      : "Member access"}
                 </p>
               </div>
             </div>
@@ -1300,6 +1493,8 @@ export default function DashboardPage({
             <Overview isStaff={isStaff} onOpenGiveaways={() => setActiveId("giveaways")} />
           ) : activeId === "messages" ? (
             <MessagesPage />
+          ) : activeId === "permissions" && access.role === "owner" ? (
+            <RoleVisibilityPage />
           ) : (
             <ModulePage item={activeItem} />
           )}

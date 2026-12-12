@@ -7,7 +7,8 @@ This file describes the frontend behavior the backend agent must preserve and th
 - Authentication must use the existing Discord OAuth session cookie. Do not return or store session tokens in browser storage.
 - `GET /api/me` is the authority for the signed-in account, membership, status, and permission.
 - The frontend recognizes these role values: `owner`, `staff`, `giveaway_manager`, `viewer`, and `member`.
-- `owner` and `staff` receive the staff dashboard. Staff navigation includes all sections permitted by server-side authorization.
+- `owner` receives the owner dashboard, including the owner-only role-visibility module.
+- `staff` receives the staff dashboard but must never receive the owner-only role-visibility module.
 - Non-staff accounts receive only the section IDs returned by the backend. Hiding navigation is only a UI behavior; every API route must still enforce authorization.
 - A denied, pending, expired, or removed account must not receive protected dashboard data.
 
@@ -27,7 +28,8 @@ Recommended authenticated response:
     "giveaways",
     "claims",
     "donations",
-    "audit"
+    "audit",
+    "permissions"
   ],
   "csrf_token": "string"
 }
@@ -45,16 +47,23 @@ Valid section IDs are:
 - `audit`
 - `economy`
 - `settings`
+- `permissions` (owner only)
 
 Unknown section IDs should be ignored by the frontend. The backend must never treat a client-provided section list as authorization.
 
 ## Role behavior
 
-### Owner and staff
+### Owner
 
-- May receive the full operations navigation.
+- Receives the full operations navigation, including `permissions`.
+- Can edit the server-owned visibility matrix for listed backend roles.
+- Owner status must be verified from the authenticated session on every read and write.
+
+### Staff
+
+- Receives staff operations navigation but never `permissions`.
 - May receive connection health, giveaway management, access review, audit history, and message automation tools when their server-side permission allows it.
-- Owner-only actions remain owner-only even when the page is visible to staff.
+- Owner-only actions and data remain inaccessible even if a staff client manually requests the route.
 
 ### Members and other non-staff roles
 
@@ -62,6 +71,97 @@ Unknown section IDs should be ignored by the frontend. The backend must never tr
 - Connection-health controls and the giveaway-management overview panel are hidden.
 - Data returned from shared endpoints must already be scoped to the signed-in account.
 - Winner claims, giveaway requests, and donation records must return only the current account's records unless staff authorization is confirmed.
+
+## Owner role visibility
+
+The Role Visibility page is owner-only. It controls which sections appear for each backend-defined role. The backend remains authoritative: a visible section does not grant permission to its API routes, and a hidden section does not replace route authorization.
+
+Suggested routes:
+
+- `GET /api/dashboard/role-visibility` — owner only
+- `PUT /api/dashboard/role-visibility` — owner only, CSRF required
+
+Recommended response:
+
+```json
+{
+  "roles": [
+    {
+      "id": "staff",
+      "label": "Staff",
+      "sections": [
+        "overview",
+        "activity",
+        "messages",
+        "access",
+        "giveaways",
+        "claims",
+        "donations",
+        "audit"
+      ]
+    },
+    {
+      "id": "giveaway_manager",
+      "label": "Giveaway manager",
+      "sections": ["overview", "giveaways", "claims", "donations"]
+    },
+    {
+      "id": "viewer",
+      "label": "Viewer",
+      "sections": ["overview", "claims", "donations"]
+    },
+    {
+      "id": "member",
+      "label": "Member",
+      "sections": ["overview", "giveaways", "claims", "donations"]
+    }
+  ],
+  "available_sections": [
+    "overview",
+    "activity",
+    "messages",
+    "access",
+    "giveaways",
+    "claims",
+    "donations",
+    "audit",
+    "economy",
+    "settings"
+  ],
+  "updated_at": "ISO-8601"
+}
+```
+
+Recommended update body:
+
+```json
+{
+  "roles": {
+    "staff": [
+      "overview",
+      "activity",
+      "messages",
+      "access",
+      "giveaways",
+      "claims",
+      "donations",
+      "audit"
+    ],
+    "giveaway_manager": ["overview", "giveaways", "claims", "donations"],
+    "viewer": ["overview", "claims", "donations"],
+    "member": ["overview", "giveaways", "claims", "donations"]
+  }
+}
+```
+
+Requirements:
+
+- Reject the request unless the authenticated account is the configured owner.
+- Never allow `permissions` to be assigned to a non-owner role.
+- Validate every role and section ID against backend-owned allowlists.
+- Return the effective visibility matrix after an update.
+- Record an audit event containing the owner actor ID and before/after visibility state.
+- `GET /api/me` should return the effective `dashboard_sections` for the signed-in role after applying this matrix.
 
 ## Overview analytics
 
