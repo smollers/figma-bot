@@ -1,24 +1,76 @@
-@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap');
-@import 'tailwindcss';
+@import url("https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap");
+@import "tailwindcss";
 
 @theme {
-  --font-sans: 'DM Sans', system-ui, sans-serif;
-  --font-display: 'Space Grotesk', system-ui, sans-serif;
+  --font-sans: "DM Sans", system-ui, sans-serif;
+  --font-display: "Space Grotesk", system-ui, sans-serif;
 }
 
 @keyframes orbital-drift {
-  0%, 100% { transform: rotate(-2deg) translateY(0); }
-  50% { transform: rotate(2deg) translateY(-7px); }
+  0%,
+  100% {
+    transform: rotate(-2deg) translateY(0);
+  }
+  50% {
+    transform: rotate(2deg) translateY(-7px);
+  }
 }
 
 @keyframes starlight {
-  0%, 100% { opacity: .62; }
-  50% { opacity: 1; }
+  0%,
+  100% {
+    opacity: 0.62;
+  }
+  50% {
+    opacity: 1;
+  }
 }
 
 @keyframes enter {
-  from { opacity: 0; transform: translateY(10px); }
-  to { opacity: 1; transform: translateY(0); }
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.orbit-canvas {
+  background:
+    radial-gradient(ellipse at 76% 45%, #292432 0%, #17141e 35%, transparent 72%),
+    linear-gradient(127deg, #09090c 28%, #1e1926 100%);
+}
+
+.orbit-canvas::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -10;
+  pointer-events: none;
+  background-image:
+    linear-gradient(#bbabd510 1px, transparent 1px),
+    linear-gradient(90deg, #bbabd510 1px, transparent 1px);
+  background-size: 52px 52px;
+  mask-image: radial-gradient(ellipse at 70% 47%, #000, transparent 75%);
+}
+
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .orbit-spotlight {
+    background: radial-gradient(
+      380px circle at var(--pointer-x, 50%) var(--pointer-y, 50%),
+      #9b79ee26,
+      transparent 84%
+    );
+    opacity: var(--pointer-opacity, 0);
+    transition: opacity 280ms ease-out;
+  }
+
+  .orbit-visual {
+    transform: translate3d(var(--orbit-x, 0px), var(--orbit-y, 0px), 0);
+    transition: transform 240ms ease-out;
+  }
 }
 
 @layer base {
@@ -27,7 +79,7 @@
     -moz-osx-font-smoothing: grayscale;
   }
 
-  :where(a, button, input, select, textarea, summary, [role='button'], [role='tab']):focus-visible {
+  :where(a, button, input, select, textarea, summary, [role="button"], [role="tab"]):focus-visible {
     outline: 2px solid currentColor;
     outline-offset: 2px;
   }
