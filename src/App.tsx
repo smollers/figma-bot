@@ -329,11 +329,235 @@ const panels = {
   },
 };
 
+function HelpPage({ onBack }: { onBack: () => void }) {
+  const sections = [
+    { id: "getting-started", label: "Getting started" },
+    { id: "discord-sign-in", label: "Discord sign-in" },
+    { id: "server-access", label: "Server access" },
+    { id: "troubleshooting", label: "Troubleshooting" },
+  ];
+
+  return (
+    <div className="min-h-svh bg-[#0b0a0e] text-white">
+      <header className="sticky top-0 z-40 border-b border-white/10 bg-[#0b0a0ee8] backdrop-blur-xl">
+        <div className="mx-auto flex h-[72px] max-w-[1320px] items-center justify-between px-5 sm:px-8 lg:px-12">
+          <button
+            type="button"
+            onClick={onBack}
+            className="group flex cursor-pointer items-center gap-3 rounded-lg text-left"
+            aria-label="Return to sign in"
+          >
+            <span className="grid size-9 place-items-center rounded-[10px] border border-white/15 bg-white/5 text-[#d6c8ff] transition-colors group-hover:bg-white/10">
+              <Icon name="orbit" className="size-[22px]" />
+            </span>
+            <span className="font-display text-[23px] leading-none font-bold tracking-[-.04em]">
+              orbit<span className="text-[#b8a2ff]">.</span>
+            </span>
+            <span className="ml-1 hidden border-l border-white/15 pl-4 font-mono text-[11px] tracking-[.15em] text-[#aaa2b6] sm:inline">
+              DOCUMENTATION
+            </span>
+          </button>
+          <button
+            type="button"
+            onClick={onBack}
+            className="group inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-lg border border-white/10 px-3 text-sm font-semibold text-[#d7d0df] transition hover:border-white/20 hover:bg-white/5 hover:text-white"
+          >
+            <Icon
+              name="arrow"
+              className="size-4 rotate-180 transition-transform group-hover:-translate-x-0.5"
+            />
+            <span className="hidden sm:inline">Back to sign in</span>
+            <span className="sm:hidden">Back</span>
+          </button>
+        </div>
+      </header>
+
+      <main className="relative isolate overflow-hidden">
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(ellipse_at_72%_12%,#2a213d_0%,transparent_38%),linear-gradient(#b2a5cd0a_1px,transparent_1px),linear-gradient(90deg,#b2a5cd0a_1px,transparent_1px)] bg-size-[auto,52px_52px,52px_52px]"
+        />
+        <section className="border-b border-white/10 px-5 py-16 sm:px-8 sm:py-20 lg:px-12">
+          <div className="mx-auto max-w-[1224px]">
+            <div className="mb-5 inline-flex items-center gap-2 rounded-full border border-[#b5a0ff]/25 bg-[#a98bff]/10 px-3 py-1.5 font-mono text-[11px] tracking-[.15em] text-[#d7caff]">
+              <span className="size-1.5 rounded-full bg-[#baa4ff] shadow-[0_0_9px_#aa8cff]" />
+              ORBIT SUPPORT
+            </div>
+            <h1 className="max-w-3xl font-display text-[clamp(2.8rem,7vw,5.5rem)] leading-[.98] font-bold tracking-[-.07em]">
+              How can we help<span className="text-[#9274e9]">?</span>
+            </h1>
+            <p className="mt-6 max-w-2xl text-base leading-relaxed text-[#bdb6c8] sm:text-lg">
+              Everything you need to sign in, connect your server, and get to mission control.
+            </p>
+          </div>
+        </section>
+
+        <div className="mx-auto grid max-w-[1320px] gap-10 px-5 py-10 sm:px-8 lg:grid-cols-[220px_minmax(0,1fr)] lg:gap-16 lg:px-12 lg:py-16">
+          <aside className="lg:sticky lg:top-[104px] lg:self-start">
+            <p className="mb-3 font-mono text-[10px] tracking-[.17em] text-[#8f859d]">
+              ON THIS PAGE
+            </p>
+            <nav
+              aria-label="Documentation sections"
+              className="flex gap-2 overflow-x-auto pb-2 lg:flex-col lg:overflow-visible"
+            >
+              {sections.map((section, index) => (
+                <a
+                  key={section.id}
+                  href={`#${section.id}`}
+                  className="flex min-h-11 shrink-0 items-center gap-3 rounded-lg border border-white/8 px-3 text-sm text-[#bdb6c8] transition hover:border-[#9d83dd]/35 hover:bg-[#9d83dd]/8 hover:text-white lg:border-transparent"
+                >
+                  <span className="font-mono text-[10px] text-[#8771bc]">0{index + 1}</span>
+                  {section.label}
+                </a>
+              ))}
+            </nav>
+          </aside>
+
+          <div className="min-w-0 max-w-[820px]">
+            <section id="getting-started" className="scroll-mt-28 border-b border-white/10 pb-12">
+              <p className="font-mono text-[11px] tracking-[.16em] text-[#a992e4]">
+                01 / GETTING STARTED
+              </p>
+              <h2 className="mt-3 font-display text-3xl font-bold tracking-[-.04em] sm:text-4xl">
+                Enter mission control
+              </h2>
+              <p className="mt-5 leading-7 text-[#bdb6c8]">
+                Orbit uses your Discord account to identify you and confirm which server you can
+                manage. You do not need to create or remember a separate Orbit password.
+              </p>
+              <ol className="mt-7 grid gap-3 sm:grid-cols-3">
+                {[
+                  "Choose Continue with Discord",
+                  "Approve Discord access",
+                  "Open your dashboard",
+                ].map((step, index) => (
+                  <li key={step} className="rounded-xl border border-white/10 bg-white/[.035] p-4">
+                    <span className="font-mono text-[10px] text-[#a992e4]">STEP 0{index + 1}</span>
+                    <p className="mt-2 text-sm leading-6 text-[#e5e0ea]">{step}</p>
+                  </li>
+                ))}
+              </ol>
+            </section>
+
+            <section id="discord-sign-in" className="scroll-mt-28 border-b border-white/10 py-12">
+              <p className="font-mono text-[11px] tracking-[.16em] text-[#a992e4]">
+                02 / DISCORD SIGN-IN
+              </p>
+              <h2 className="mt-3 font-display text-3xl font-bold tracking-[-.04em]">
+                Safe by design
+              </h2>
+              <p className="mt-5 leading-7 text-[#bdb6c8]">
+                Authentication happens through Discord. Orbit never asks for your Discord password.
+                Always confirm that the Discord authorization screen shows the account you intend to
+                use.
+              </p>
+              <div className="mt-6 flex items-start gap-3 rounded-xl border border-[#a58ce4]/20 bg-[#8c6bdc]/8 p-4 text-sm leading-6 text-[#d8d0e4]">
+                <Icon name="shield" className="mt-0.5 size-5 shrink-0 text-[#bea8f3]" />
+                Access is determined by your Discord server membership and dashboard permission.
+                Signing in does not automatically grant administrative access.
+              </div>
+            </section>
+
+            <section id="server-access" className="scroll-mt-28 border-b border-white/10 py-12">
+              <p className="font-mono text-[11px] tracking-[.16em] text-[#a992e4]">
+                03 / SERVER ACCESS
+              </p>
+              <h2 className="mt-3 font-display text-3xl font-bold tracking-[-.04em]">
+                Can’t see your server?
+              </h2>
+              <p className="mt-5 leading-7 text-[#bdb6c8]">
+                Make sure you are signed into the correct Discord account and that the account is a
+                member of the configured server. Dashboard access may also need approval from the
+                server owner or staff.
+              </p>
+            </section>
+
+            <section id="troubleshooting" className="scroll-mt-28 py-12">
+              <p className="font-mono text-[11px] tracking-[.16em] text-[#a992e4]">
+                04 / TROUBLESHOOTING
+              </p>
+              <h2 className="mt-3 font-display text-3xl font-bold tracking-[-.04em]">
+                Quick checks
+              </h2>
+              <div className="mt-6 divide-y divide-white/10 rounded-xl border border-white/10 bg-white/[.025]">
+                {[
+                  [
+                    "Sign-in window did not open",
+                    "Allow pop-ups for Orbit, then try Continue with Discord again.",
+                  ],
+                  [
+                    "Wrong Discord account",
+                    "Sign out of Discord in your browser, then restart the sign-in flow.",
+                  ],
+                  [
+                    "Access is pending",
+                    "A server owner or staff member must review your dashboard access request.",
+                  ],
+                  [
+                    "Dashboard is unavailable",
+                    "Wait a moment and retry. If the issue continues, contact support below.",
+                  ],
+                ].map(([title, body]) => (
+                  <div key={title} className="p-5">
+                    <h3 className="font-semibold text-[#eeeaf2]">{title}</h3>
+                    <p className="mt-1.5 text-sm leading-6 text-[#aaa3b3]">{body}</p>
+                  </div>
+                ))}
+              </div>
+            </section>
+
+            <section className="relative overflow-hidden rounded-2xl border border-[#a78bea]/30 bg-linear-to-br from-[#302447] via-[#211a30] to-[#15121d] p-6 sm:p-8">
+              <div
+                aria-hidden="true"
+                className="absolute -top-20 -right-20 size-56 rounded-full bg-[#8a65e8]/20 blur-3xl"
+              />
+              <div className="relative">
+                <span className="grid size-12 place-items-center rounded-xl border border-white/15 bg-white/10 text-[#d9ccff]">
+                  <Icon name="discord" className="size-6" />
+                </span>
+                <h2 className="mt-5 font-display text-2xl font-bold tracking-[-.035em] sm:text-3xl">
+                  Still need a hand?
+                </h2>
+                <p className="mt-3 max-w-xl leading-7 text-[#c4bccf]">
+                  Join the Discord server for additional support, updates, and help from the
+                  community.
+                </p>
+                <a
+                  href="https://discord.gg/hVZRTsjfUg"
+                  target="_blank"
+                  rel="noreferrer"
+                  className="group mt-6 inline-flex min-h-12 items-center gap-3 rounded-xl border border-[#aa98ff] bg-linear-to-r from-[#765ee8] to-[#8c6ff2] px-5 text-sm font-bold text-white shadow-[0_8px_24px_#765ee83d] transition hover:brightness-110"
+                >
+                  <Icon name="discord" className="size-5" />
+                  Join the support server
+                  <Icon
+                    name="arrow"
+                    className="size-4 transition-transform group-hover:translate-x-0.5"
+                  />
+                </a>
+              </div>
+            </section>
+          </div>
+        </div>
+      </main>
+
+      <footer className="border-t border-white/10">
+        <div className="mx-auto flex min-h-[66px] max-w-[1320px] items-center justify-between px-5 text-sm text-[#91899c] sm:px-8 lg:px-12">
+          <span>© {new Date().getFullYear()} Orbit</span>
+          <span className="font-mono text-[10px] tracking-[.15em]">DOCS / 01</span>
+        </div>
+      </footer>
+    </div>
+  );
+}
+
 export default function App() {
   const dialog = useRef<HTMLDialogElement>(null);
   const particleRefs = useRef<Array<HTMLSpanElement | null>>([]);
   const pointer = useRef({ x: 0, y: 0, active: false, initialized: false });
   const [active, setActive] = useState<keyof typeof panels>("login");
+  const [view, setView] = useState<"login" | "help">("login");
   const show = (panel: keyof typeof panels) => {
     setActive(panel);
     dialog.current?.showModal();
@@ -392,6 +616,17 @@ export default function App() {
     style.removeProperty("--pointer-opacity");
   };
 
+  if (view === "help") {
+    return (
+      <HelpPage
+        onBack={() => {
+          setView("login");
+          window.scrollTo({ top: 0, behavior: "smooth" });
+        }}
+      />
+    );
+  }
+
   return (
     <div
       className="orbit-canvas relative isolate flex min-h-svh flex-col overflow-hidden text-white"
@@ -433,7 +668,10 @@ export default function App() {
           </div>
           <button
             type="button"
-            onClick={() => show("help")}
+            onClick={() => {
+              setView("help");
+              window.scrollTo({ top: 0 });
+            }}
             className="inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-lg px-2 text-sm font-medium text-[#cec8d8] transition-colors hover:bg-white/10 hover:text-white"
           >
             <Icon name="help" className="size-[17px]" /> Need help?
