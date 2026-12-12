@@ -246,121 +246,264 @@ function StatusPill({
   );
 }
 
-function Overview() {
+const sparkPaths = [
+  "M0 48 C12 18 25 22 35 48 S58 69 72 48 S92 30 104 52 S124 67 135 48 S151 62 163 53 S180 43 192 56 S209 44 221 57 S240 50 260 60",
+  "M0 56 C12 12 22 38 34 55 S58 65 75 58 S94 43 109 62 S128 54 145 64 S160 18 175 24 S185 66 202 38 S222 28 233 38 S248 20 260 32",
+  "M0 51 C14 49 18 24 32 41 S49 61 64 50 S83 56 96 39 S112 69 126 56 S146 42 159 54 S178 48 194 61 S210 45 225 62 S245 52 260 56",
+  "M0 43 C13 12 27 20 39 53 S61 31 76 34 S93 68 106 50 S122 42 136 63 S151 35 165 58 S186 47 199 62 S219 34 231 56 S248 51 260 60",
+];
+
+function Sparkline({ path, id }: { path: string; id: string }) {
+  return (
+    <svg
+      aria-hidden="true"
+      viewBox="0 0 260 76"
+      preserveAspectRatio="none"
+      className="absolute inset-x-0 bottom-0 h-[72px] w-full overflow-visible"
+    >
+      <defs>
+        <linearGradient id={`spark-${id}`} x1="0" y1="0" x2="0" y2="1">
+          <stop stopColor="#b49af2" stopOpacity=".2" />
+          <stop offset="1" stopColor="#b49af2" stopOpacity="0" />
+        </linearGradient>
+      </defs>
+      <path d={`${path} L260 76 L0 76 Z`} fill={`url(#spark-${id})`} />
+      <path
+        d={path}
+        fill="none"
+        stroke="#c8b8ed"
+        strokeWidth="1.5"
+        vectorEffect="non-scaling-stroke"
+      />
+    </svg>
+  );
+}
+
+function ServerPulseChart() {
+  return (
+    <div className="relative mt-3 h-[260px] w-full overflow-hidden sm:h-[300px]">
+      <div className="absolute inset-0 flex flex-col justify-between py-2">
+        {["10k", "7.5k", "5k", "2.5k", "0"].map((label) => (
+          <div key={label} className="flex items-center gap-3">
+            <span className="w-8 font-mono text-[9px] text-[#6f6577]">{label}</span>
+            <span className="h-px flex-1 bg-white/[.055]" />
+          </div>
+        ))}
+      </div>
+      <svg
+        aria-hidden="true"
+        viewBox="0 0 900 270"
+        preserveAspectRatio="none"
+        className="absolute inset-y-1 left-11 h-[calc(100%-8px)] w-[calc(100%-44px)]"
+      >
+        <defs>
+          <linearGradient id="pulse-fill" x1="0" y1="0" x2="0" y2="1">
+            <stop stopColor="#9c7ee5" stopOpacity=".25" />
+            <stop offset=".75" stopColor="#9c7ee5" stopOpacity=".025" />
+            <stop offset="1" stopColor="#9c7ee5" stopOpacity="0" />
+          </linearGradient>
+          <filter id="pulse-glow" x="-20%" y="-30%" width="140%" height="160%">
+            <feGaussianBlur stdDeviation="2.3" result="blur" />
+            <feMerge>
+              <feMergeNode in="blur" />
+              <feMergeNode in="SourceGraphic" />
+            </feMerge>
+          </filter>
+        </defs>
+        <path
+          d="M0 42 C28 22 46 24 65 62 S112 126 150 137 S197 85 235 99 S273 153 302 128 S339 61 372 78 S412 183 446 170 S475 94 508 116 S538 171 574 157 S617 124 654 151 S690 193 727 162 S763 111 800 139 S839 174 900 154 L900 270 L0 270 Z"
+          fill="url(#pulse-fill)"
+        />
+        <path
+          d="M0 42 C28 22 46 24 65 62 S112 126 150 137 S197 85 235 99 S273 153 302 128 S339 61 372 78 S412 183 446 170 S475 94 508 116 S538 171 574 157 S617 124 654 151 S690 193 727 162 S763 111 800 139 S839 174 900 154"
+          fill="none"
+          stroke="#d6c8f5"
+          strokeWidth="1.8"
+          vectorEffect="non-scaling-stroke"
+          filter="url(#pulse-glow)"
+        />
+      </svg>
+      <div className="absolute right-0 bottom-0 left-11 flex justify-between font-mono text-[9px] text-[#675e6e]">
+        <span>01</span>
+        <span>07</span>
+        <span>14</span>
+        <span>21</span>
+        <span>30</span>
+      </div>
+    </div>
+  );
+}
+
+function Overview({ onOpenGiveaways }: { onOpenGiveaways: () => void }) {
+  const [period, setPeriod] = useState<"7d" | "30d" | "90d">("30d");
   const metrics = [
-    {
-      label: "Discord bot",
-      value: "Unknown",
-      icon: "bot" as const,
-      note: "Awaiting live connection",
-    },
-    {
-      label: "Configured server",
-      value: "Unknown",
-      icon: "server" as const,
-      note: "Your Discord server",
-    },
-    { label: "Active giveaways", value: "0", icon: "gift" as const, note: "0 scheduled" },
-    {
-      label: "Pending access",
-      value: "Restricted",
-      icon: "users" as const,
-      note: "Visible to staff",
-    },
+    { label: "Bot checks", value: "720", change: "+2.4%", icon: "bot" as const },
+    { label: "Connected checks", value: "704", change: "+1.8%", icon: "server" as const },
+    { label: "Giveaway entries", value: "1.2k", change: "+18%", icon: "gift" as const },
+    { label: "Workflow events", value: "84", change: "−6%", icon: "activity" as const },
   ];
 
   return (
     <>
-      <section aria-labelledby="snapshot-title">
-        <div className="mb-4 flex items-end justify-between gap-4">
-          <div>
-            <p className="text-sm text-[#a79ead]">Live capability snapshot</p>
-            <h2
-              id="snapshot-title"
-              className="mt-1 font-display text-xl font-bold tracking-[-.025em] text-[#f1edf5]"
-            >
-              Server overview
+      <section className="mb-7 flex flex-wrap items-end justify-between gap-5">
+        <div>
+          <div className="flex items-center gap-2">
+            <h2 className="font-display text-2xl font-bold tracking-[-.04em] text-[#f2edf6] sm:text-3xl">
+              Mission overview
             </h2>
+            <span className="text-2xl text-[#9a7cdf]">.</span>
           </div>
-          <span className="font-mono text-[10px] tracking-[.15em] text-[#897e93]">
-            PREVIEW DATA
-          </span>
+          <p className="mt-2 text-sm text-[#948a9d]">
+            A visual preview of your server operations over the selected period.
+          </p>
         </div>
-        <div className="grid grid-cols-2 gap-3 xl:grid-cols-4">
-          {metrics.map((metric) => (
-            <article key={metric.label} className="dashboard-panel min-h-[156px] p-4 sm:p-5">
-              <div className="flex items-start justify-between gap-3">
-                <span className="grid size-9 place-items-center rounded-lg border border-[#5b4a6d]/50 bg-[#211929] text-[#c4b4d1]">
-                  <DashboardIcon name={metric.icon} className="size-[18px]" />
-                </span>
-                <span className="size-2 rounded-full bg-[#a08eb1] shadow-[0_0_9px_#a080cb66]" />
-              </div>
-              <p className="mt-5 text-xs text-[#a79ead]">{metric.label}</p>
-              <p className="mt-1 font-display text-xl font-bold tracking-[-.03em] text-[#f1edf5] sm:text-2xl">
-                {metric.value}
-              </p>
-              <p className="mt-1 text-[11px] text-[#877d8e]">{metric.note}</p>
-            </article>
+        <div className="flex rounded-xl border border-white/10 bg-black/20 p-1">
+          {(["7d", "30d", "90d"] as const).map((option) => (
+            <button
+              key={option}
+              type="button"
+              onClick={() => setPeriod(option)}
+              className={`min-h-9 cursor-pointer rounded-lg px-3 text-xs font-semibold transition ${
+                period === option
+                  ? "bg-white/10 text-white shadow-[inset_0_0_0_1px_#ffffff12]"
+                  : "text-[#756c7e] hover:text-[#bbb1c2]"
+              }`}
+            >
+              {option}
+            </button>
           ))}
         </div>
       </section>
 
-      <div className="mt-6 grid gap-6 xl:grid-cols-[1.05fr_.95fr]">
+      <div className="mb-3 flex items-center justify-between">
+        <span className="font-mono text-[9px] tracking-[.16em] text-[#81768b]">
+          SAMPLE ANALYTICS
+        </span>
+        <span className="text-[11px] text-[#6f6577]">Connect the API for live values</span>
+      </div>
+      <section className="grid grid-cols-2 gap-3 xl:grid-cols-4" aria-label="Server metrics">
+        {metrics.map((metric, index) => (
+          <article
+            key={metric.label}
+            className="dashboard-panel relative min-h-[172px] overflow-hidden p-4"
+          >
+            <div className="relative z-10 flex items-center gap-2">
+              <span className="grid size-8 place-items-center rounded-lg border border-white/8 bg-white/[.04] text-[#a99ab6]">
+                <DashboardIcon name={metric.icon} className="size-4" />
+              </span>
+              <span className="text-xs text-[#aaa0b1]">{metric.label}</span>
+              <span
+                className={`ml-auto rounded-full px-2 py-1 text-[10px] font-semibold ${
+                  metric.change.startsWith("+")
+                    ? "bg-[#6fd4a5]/10 text-[#75d7aa]"
+                    : "bg-[#e3778b]/10 text-[#e98999]"
+                }`}
+              >
+                {metric.change}
+              </span>
+            </div>
+            <p className="relative z-10 mt-5 font-display text-3xl font-bold tracking-[-.045em] text-[#f3eef6]">
+              {metric.value}
+            </p>
+            <Sparkline path={sparkPaths[index]} id={`${index}`} />
+          </article>
+        ))}
+      </section>
+
+      <section className="dashboard-panel mt-4 overflow-hidden" aria-labelledby="pulse-title">
+        <div className="flex flex-wrap items-center justify-between gap-4 border-b border-white/[.065] px-5 py-4">
+          <div>
+            <h2 id="pulse-title" className="text-sm font-semibold text-[#eee8f2]">
+              Server pulse
+            </h2>
+            <p className="mt-1 text-xs text-[#81778a]">Sample operational activity over {period}</p>
+          </div>
+          <div className="flex rounded-lg border border-white/8 bg-black/20 p-1 text-[11px]">
+            <span className="rounded-md bg-white/10 px-3 py-2 font-semibold text-[#eee8f2]">
+              Bot
+            </span>
+            <span className="px-3 py-2 text-[#756b7e]">Giveaways</span>
+            <span className="px-3 py-2 text-[#756b7e]">Access</span>
+          </div>
+        </div>
+        <div className="px-4 pb-3 sm:px-5">
+          <ServerPulseChart />
+        </div>
+      </section>
+
+      <div className="mt-4 grid gap-4 xl:grid-cols-[.9fr_1.1fr]">
         <section className="dashboard-panel p-5 sm:p-6" aria-labelledby="health-title">
-          <div className="flex items-center justify-between gap-3">
+          <div className="flex items-start justify-between gap-3">
             <div>
-              <p className="text-xs font-semibold text-[#ebe5ef]">Connection health</p>
-              <h2 id="health-title" className="mt-1 text-sm text-[#9b91a2]">
-                Current service availability
+              <h2 id="health-title" className="text-sm font-semibold text-[#eee8f2]">
+                Connection health
               </h2>
+              <p className="mt-1 text-xs text-[#81778a]">Current service availability</p>
             </div>
             <StatusPill>Not connected</StatusPill>
           </div>
-          <div className="mt-5 divide-y divide-[#493b54]/55 border-y border-[#493b54]/55">
+          <div className="mt-5 divide-y divide-white/[.065] border-y border-white/[.065]">
             {[
               ["Dashboard backend", "Unknown"],
               ["Discord bot", "Unknown"],
               ["Configured server", "Unknown"],
             ].map(([label, value]) => (
               <div key={label} className="flex min-h-14 items-center justify-between gap-4">
-                <span className="flex items-center gap-3 text-sm text-[#cbc2d0]">
+                <span className="flex items-center gap-3 text-sm text-[#c8c0ce]">
                   <span className="size-1.5 rounded-full bg-[#95889c]" />
                   {label}
                 </span>
-                <span className="font-mono text-[10px] tracking-[.12em] text-[#938899]">
+                <span className="font-mono text-[9px] tracking-[.12em] text-[#8b8092]">
                   {value.toUpperCase()}
                 </span>
               </div>
             ))}
           </div>
-          <p className="mt-4 text-xs leading-5 text-[#877d8e]">
-            Status will update when the dashboard is connected to the live API.
+          <p className="mt-4 text-xs leading-5 text-[#7e7486]">
+            Live health will appear when the dashboard API is connected.
           </p>
         </section>
 
-        <section className="dashboard-panel p-5 sm:p-6" aria-labelledby="workspace-title">
-          <p className="text-xs font-semibold text-[#ebe5ef]">Workspace</p>
-          <h2 id="workspace-title" className="mt-1 text-sm text-[#9b91a2]">
-            Available modules
-          </h2>
-          <div className="mt-5 space-y-2">
+        <section className="dashboard-panel overflow-hidden" aria-labelledby="giveaways-title">
+          <div className="flex items-center justify-between gap-4 border-b border-white/[.065] p-5">
+            <div>
+              <h2 id="giveaways-title" className="text-sm font-semibold text-[#eee8f2]">
+                Giveaway management
+              </h2>
+              <p className="mt-1 text-xs text-[#81778a]">Current giveaway workspace</p>
+            </div>
+            <button
+              type="button"
+              onClick={onOpenGiveaways}
+              className="group inline-flex min-h-10 cursor-pointer items-center gap-2 rounded-lg border border-[#9d82db]/25 bg-[#8f70d1]/10 px-3 text-xs font-semibold text-[#c8b5ed] transition hover:bg-[#8f70d1]/18"
+            >
+              Manage
+              <DashboardIcon
+                name="arrow"
+                className="size-3.5 transition-transform group-hover:translate-x-0.5"
+              />
+            </button>
+          </div>
+          <div className="grid grid-cols-3 divide-x divide-white/[.065] border-b border-white/[.065]">
             {[
-              ["Giveaway management", "Available", "gift" as const],
-              ["Access review", "Staff", "users" as const],
-              ["Winner claims", "Available", "trophy" as const],
-            ].map(([label, status, icon]) => (
-              <div
-                key={label}
-                className="flex min-h-14 items-center gap-3 rounded-lg border border-[#493b54]/60 bg-[#0d0a11]/45 px-3"
-              >
-                <DashboardIcon
-                  name={icon as DashboardIconName}
-                  className="size-[17px] text-[#b5a5c2]"
-                />
-                <span className="text-sm text-[#d2cad7]">{label}</span>
-                <span className="ml-auto text-[11px] text-[#8e8296]">{status}</span>
+              ["Active", "0"],
+              ["Scheduled", "0"],
+              ["Participants", "0"],
+            ].map(([label, value]) => (
+              <div key={label} className="p-4">
+                <p className="text-[10px] text-[#807687]">{label}</p>
+                <p className="mt-1 font-display text-xl font-bold text-[#eee8f2]">{value}</p>
               </div>
             ))}
+          </div>
+          <div className="grid min-h-[150px] place-items-center p-6 text-center">
+            <div>
+              <DashboardIcon name="gift" className="mx-auto size-6 text-[#776b81]" />
+              <p className="mt-3 text-sm font-medium text-[#b7adbd]">No live giveaways</p>
+              <p className="mt-1 text-xs text-[#746a7b]">
+                Giveaways will appear here once connected.
+              </p>
+            </div>
           </div>
         </section>
       </div>
@@ -578,23 +721,29 @@ export default function DashboardPage({
         </aside>
 
         <main className="mx-auto min-w-0 max-w-[1320px]">
-          <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
-            <div>
-              <p className="flex items-center gap-2 text-xs text-[#887d90]">
-                Your Discord server <span>/</span>{" "}
-                <span className="text-[#b9aec2]">{activeItem.label}</span>
-              </p>
-              <h1 className="mt-2 font-display text-3xl font-bold tracking-[-.045em] text-[#f1edf5] sm:text-4xl">
-                {activeItem.label}
-              </h1>
-              <p className="mt-2 text-sm text-[#9f95a6]">{activeItem.description}</p>
+          {activeId !== "overview" && (
+            <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
+              <div>
+                <p className="flex items-center gap-2 text-xs text-[#887d90]">
+                  Your Discord server <span>/</span>{" "}
+                  <span className="text-[#b9aec2]">{activeItem.label}</span>
+                </p>
+                <h1 className="mt-2 font-display text-3xl font-bold tracking-[-.045em] text-[#f1edf5] sm:text-4xl">
+                  {activeItem.label}
+                </h1>
+                <p className="mt-2 text-sm text-[#9f95a6]">{activeItem.description}</p>
+              </div>
+              <span className="flex items-center gap-2 text-xs text-[#908597]">
+                <span className="size-1.5 rounded-full bg-[#9689a0]" />
+                Last checked: not connected
+              </span>
             </div>
-            <span className="flex items-center gap-2 text-xs text-[#908597]">
-              <span className="size-1.5 rounded-full bg-[#9689a0]" />
-              Last checked: not connected
-            </span>
-          </div>
-          {activeId === "overview" ? <Overview /> : <ModulePage item={activeItem} />}
+          )}
+          {activeId === "overview" ? (
+            <Overview onOpenGiveaways={() => setActiveId("giveaways")} />
+          ) : (
+            <ModulePage item={activeItem} />
+          )}
         </main>
       </div>
     </div>
