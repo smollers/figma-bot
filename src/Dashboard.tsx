@@ -160,6 +160,13 @@ type SectionId =
   | "economy"
   | "settings";
 
+type DashboardRole = "owner" | "staff" | "giveaway_manager" | "viewer" | "member";
+
+type DashboardAccess = {
+  role: DashboardRole;
+  allowedSections: SectionId[];
+};
+
 type NavItem = {
   id: SectionId;
   label: string;
@@ -451,7 +458,7 @@ function ChannelRanking({
   );
 }
 
-function Overview({ onOpenGiveaways }: { onOpenGiveaways: () => void }) {
+function Overview({ onOpenGiveaways, isStaff }: { onOpenGiveaways: () => void; isStaff: boolean }) {
   const [period, setPeriod] = useState<"7d" | "30d" | "90d">("30d");
   const topMessageChannels: ChannelMetric[] = [];
   const topReactionChannels: ChannelMetric[] = [];
@@ -570,82 +577,84 @@ function Overview({ onOpenGiveaways }: { onOpenGiveaways: () => void }) {
         />
       </div>
 
-      <div className="mt-4 grid gap-4 xl:grid-cols-[.9fr_1.1fr]">
-        <section className="dashboard-panel p-5 sm:p-6" aria-labelledby="health-title">
-          <div className="flex items-start justify-between gap-3">
-            <div>
-              <h2 id="health-title" className="text-sm font-semibold text-[#eee8f2]">
-                Connection health
-              </h2>
-              <p className="mt-1 text-xs text-[#81778a]">Current service availability</p>
-            </div>
-            <StatusPill>Not connected</StatusPill>
-          </div>
-          <div className="mt-5 divide-y divide-white/[.065] border-y border-white/[.065]">
-            {[
-              ["Dashboard backend", "Unknown"],
-              ["Discord bot", "Unknown"],
-              ["Configured server", "Unknown"],
-            ].map(([label, value]) => (
-              <div key={label} className="flex min-h-14 items-center justify-between gap-4">
-                <span className="flex items-center gap-3 text-sm text-[#c8c0ce]">
-                  <span className="size-1.5 rounded-full bg-[#95889c]" />
-                  {label}
-                </span>
-                <span className="font-mono text-[9px] tracking-[.12em] text-[#8b8092]">
-                  {value.toUpperCase()}
-                </span>
+      {isStaff && (
+        <div className="mt-4 grid gap-4 xl:grid-cols-[.9fr_1.1fr]">
+          <section className="dashboard-panel p-5 sm:p-6" aria-labelledby="health-title">
+            <div className="flex items-start justify-between gap-3">
+              <div>
+                <h2 id="health-title" className="text-sm font-semibold text-[#eee8f2]">
+                  Connection health
+                </h2>
+                <p className="mt-1 text-xs text-[#81778a]">Current service availability</p>
               </div>
-            ))}
-          </div>
-          <p className="mt-4 text-xs leading-5 text-[#7e7486]">
-            Live health will appear when the dashboard API is connected.
-          </p>
-        </section>
+              <StatusPill>Not connected</StatusPill>
+            </div>
+            <div className="mt-5 divide-y divide-white/[.065] border-y border-white/[.065]">
+              {[
+                ["Dashboard backend", "Unknown"],
+                ["Discord bot", "Unknown"],
+                ["Configured server", "Unknown"],
+              ].map(([label, value]) => (
+                <div key={label} className="flex min-h-14 items-center justify-between gap-4">
+                  <span className="flex items-center gap-3 text-sm text-[#c8c0ce]">
+                    <span className="size-1.5 rounded-full bg-[#95889c]" />
+                    {label}
+                  </span>
+                  <span className="font-mono text-[9px] tracking-[.12em] text-[#8b8092]">
+                    {value.toUpperCase()}
+                  </span>
+                </div>
+              ))}
+            </div>
+            <p className="mt-4 text-xs leading-5 text-[#7e7486]">
+              Live health will appear when the dashboard API is connected.
+            </p>
+          </section>
 
-        <section className="dashboard-panel overflow-hidden" aria-labelledby="giveaways-title">
-          <div className="flex items-center justify-between gap-4 border-b border-white/[.065] p-5">
-            <div>
-              <h2 id="giveaways-title" className="text-sm font-semibold text-[#eee8f2]">
-                Giveaway management
-              </h2>
-              <p className="mt-1 text-xs text-[#81778a]">Current giveaway workspace</p>
-            </div>
-            <button
-              type="button"
-              onClick={onOpenGiveaways}
-              className="group inline-flex min-h-10 cursor-pointer items-center gap-2 rounded-lg border border-[#9d82db]/25 bg-[#8f70d1]/10 px-3 text-xs font-semibold text-[#c8b5ed] transition hover:bg-[#8f70d1]/18"
-            >
-              Manage
-              <DashboardIcon
-                name="arrow"
-                className="size-3.5 transition-transform group-hover:translate-x-0.5"
-              />
-            </button>
-          </div>
-          <div className="grid grid-cols-3 divide-x divide-white/[.065] border-b border-white/[.065]">
-            {[
-              ["Active", "0"],
-              ["Scheduled", "0"],
-              ["Participants", "0"],
-            ].map(([label, value]) => (
-              <div key={label} className="p-4">
-                <p className="text-[10px] text-[#807687]">{label}</p>
-                <p className="mt-1 font-display text-xl font-bold text-[#eee8f2]">{value}</p>
+          <section className="dashboard-panel overflow-hidden" aria-labelledby="giveaways-title">
+            <div className="flex items-center justify-between gap-4 border-b border-white/[.065] p-5">
+              <div>
+                <h2 id="giveaways-title" className="text-sm font-semibold text-[#eee8f2]">
+                  Giveaway management
+                </h2>
+                <p className="mt-1 text-xs text-[#81778a]">Current giveaway workspace</p>
               </div>
-            ))}
-          </div>
-          <div className="grid min-h-[150px] place-items-center p-6 text-center">
-            <div>
-              <DashboardIcon name="gift" className="mx-auto size-6 text-[#776b81]" />
-              <p className="mt-3 text-sm font-medium text-[#b7adbd]">No live giveaways</p>
-              <p className="mt-1 text-xs text-[#746a7b]">
-                Giveaways will appear here once connected.
-              </p>
+              <button
+                type="button"
+                onClick={onOpenGiveaways}
+                className="group inline-flex min-h-10 cursor-pointer items-center gap-2 rounded-lg border border-[#9d82db]/25 bg-[#8f70d1]/10 px-3 text-xs font-semibold text-[#c8b5ed] transition hover:bg-[#8f70d1]/18"
+              >
+                Manage
+                <DashboardIcon
+                  name="arrow"
+                  className="size-3.5 transition-transform group-hover:translate-x-0.5"
+                />
+              </button>
             </div>
-          </div>
-        </section>
-      </div>
+            <div className="grid grid-cols-3 divide-x divide-white/[.065] border-b border-white/[.065]">
+              {[
+                ["Active", "0"],
+                ["Scheduled", "0"],
+                ["Participants", "0"],
+              ].map(([label, value]) => (
+                <div key={label} className="p-4">
+                  <p className="text-[10px] text-[#807687]">{label}</p>
+                  <p className="mt-1 font-display text-xl font-bold text-[#eee8f2]">{value}</p>
+                </div>
+              ))}
+            </div>
+            <div className="grid min-h-[150px] place-items-center p-6 text-center">
+              <div>
+                <DashboardIcon name="gift" className="mx-auto size-6 text-[#776b81]" />
+                <p className="mt-3 text-sm font-medium text-[#b7adbd]">No live giveaways</p>
+                <p className="mt-1 text-xs text-[#746a7b]">
+                  Giveaways will appear here once connected.
+                </p>
+              </div>
+            </div>
+          </section>
+        </div>
+      )}
     </>
   );
 }
@@ -987,8 +996,28 @@ export default function DashboardPage({
   onHelp: () => void;
 }) {
   const [activeId, setActiveId] = useState<SectionId>("overview");
-  const activeItem = navItems.find((item) => item.id === activeId) ?? navItems[0];
+  const [access, setAccess] = useState<DashboardAccess>({
+    role: "staff",
+    allowedSections: navItems.map((item) => item.id),
+  });
+  const isStaff = access.role === "owner" || access.role === "staff";
+  const visibleNavItems = isStaff
+    ? navItems
+    : navItems.filter((item) => access.allowedSections.includes(item.id));
+  const activeItem =
+    visibleNavItems.find((item) => item.id === activeId) ?? visibleNavItems[0] ?? navItems[0];
   const groups = ["Workspace", "Community", "Operations"] as const;
+  const switchRolePreview = (role: "staff" | "member") => {
+    const nextAccess: DashboardAccess =
+      role === "staff"
+        ? { role, allowedSections: navItems.map((item) => item.id) }
+        : {
+            role,
+            allowedSections: ["overview", "giveaways", "claims", "donations"],
+          };
+    setAccess(nextAccess);
+    setActiveId(nextAccess.allowedSections[0] ?? "overview");
+  };
 
   return (
     <div className="dashboard-shell min-h-svh text-[#f1edf5]">
@@ -1018,6 +1047,24 @@ export default function DashboardPage({
             <span className="font-semibold text-[#e9e3ed]">{activeItem.label}</span>
           </div>
           <div className="ml-auto flex items-center gap-1 sm:gap-2">
+            <label className="mr-1 hidden items-center gap-2 rounded-lg border border-white/8 bg-white/[.025] px-2 sm:flex">
+              <span className="hidden font-mono text-[8px] tracking-[.13em] text-[#706677] xl:inline">
+                ROLE PREVIEW
+              </span>
+              <select
+                value={isStaff ? "staff" : "member"}
+                onChange={(event) => switchRolePreview(event.target.value as "staff" | "member")}
+                className="min-h-9 cursor-pointer bg-transparent text-xs font-semibold text-[#b7adbd] outline-none"
+                aria-label="Preview dashboard role"
+              >
+                <option value="staff" className="bg-[#17131d]">
+                  Staff
+                </option>
+                <option value="member" className="bg-[#17131d]">
+                  Member
+                </option>
+              </select>
+            </label>
             <button
               type="button"
               onClick={onHelp}
@@ -1062,7 +1109,7 @@ export default function DashboardPage({
         className="relative z-10 border-b border-white/8 bg-[#0e0c13]/75 px-4 py-3 backdrop-blur-lg lg:hidden"
       >
         <div className="flex gap-2 overflow-x-auto pb-1">
-          {navItems.map((item) => (
+          {visibleNavItems.map((item) => (
             <button
               type="button"
               key={item.id}
@@ -1099,21 +1146,22 @@ export default function DashboardPage({
                 <p className="truncate text-xs font-semibold text-[#eee8f2]">Your Discord server</p>
                 <p className="mt-1 flex items-center gap-1.5 text-[10px] text-[#8e8495]">
                   <span className="size-1.5 rounded-full bg-[#95899f]" />
-                  Status unknown
+                  {isStaff ? "Staff access" : "Member access"}
                 </p>
               </div>
             </div>
           </div>
           <div className="min-h-0 flex-1 overflow-y-auto px-3 py-4">
-            {groups.map((group) => (
-              <div key={group} className="mb-5 last:mb-1">
-                <p className="mb-2 px-3 font-mono text-[9px] tracking-[.17em] text-[#84798e]">
-                  {group.toUpperCase()}
-                </p>
-                <div className="space-y-1">
-                  {navItems
-                    .filter((item) => item.group === group)
-                    .map((item) => (
+            {groups.map((group) => {
+              const groupItems = visibleNavItems.filter((item) => item.group === group);
+              if (groupItems.length === 0) return null;
+              return (
+                <div key={group} className="mb-5 last:mb-1">
+                  <p className="mb-2 px-3 font-mono text-[9px] tracking-[.17em] text-[#84798e]">
+                    {group.toUpperCase()}
+                  </p>
+                  <div className="space-y-1">
+                    {groupItems.map((item) => (
                       <button
                         type="button"
                         key={item.id}
@@ -1136,9 +1184,10 @@ export default function DashboardPage({
                         )}
                       </button>
                     ))}
+                  </div>
                 </div>
-              </div>
-            ))}
+              );
+            })}
           </div>
           <div className="border-t border-white/8 p-3">
             <button
@@ -1172,7 +1221,7 @@ export default function DashboardPage({
             </div>
           )}
           {activeId === "overview" ? (
-            <Overview onOpenGiveaways={() => setActiveId("giveaways")} />
+            <Overview isStaff={isStaff} onOpenGiveaways={() => setActiveId("giveaways")} />
           ) : activeId === "messages" ? (
             <MessagesPage />
           ) : (
