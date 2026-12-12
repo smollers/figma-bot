@@ -1,4 +1,4 @@
-import { useRef, useState, type PointerEvent } from "react";
+import { useEffect, useRef, useState, type PointerEvent } from "react";
 
 type IconName = "orbit" | "discord" | "arrow" | "help" | "shield" | "close";
 
@@ -202,11 +202,37 @@ const panels = {
 
 export default function App() {
   const dialog = useRef<HTMLDialogElement>(null);
+  const particleRefs = useRef<Array<HTMLSpanElement | null>>([]);
+  const pointer = useRef({ x: 0, y: 0, active: false, initialized: false });
   const [active, setActive] = useState<keyof typeof panels>("login");
   const show = (panel: keyof typeof panels) => {
     setActive(panel);
     dialog.current?.showModal();
   };
+  useEffect(() => {
+    const points = Array.from({ length: 11 }, () => ({ x: 0, y: 0 }));
+    let animationFrame = 0;
+
+    const animateParticles = () => {
+      if (pointer.current.initialized) {
+        points[0].x += (pointer.current.x - points[0].x) * 0.34;
+        points[0].y += (pointer.current.y - points[0].y) * 0.34;
+        for (let index = 1; index < points.length; index += 1) {
+          points[index].x += (points[index - 1].x - points[index].x) * 0.3;
+          points[index].y += (points[index - 1].y - points[index].y) * 0.3;
+        }
+        particleRefs.current.forEach((particle, index) => {
+          if (!particle) return;
+          particle.style.transform = `translate3d(${points[index].x}px, ${points[index].y}px, 0)`;
+          particle.style.opacity = pointer.current.active ? `${1 - index * 0.075}` : "0";
+        });
+      }
+      animationFrame = requestAnimationFrame(animateParticles);
+    };
+
+    animationFrame = requestAnimationFrame(animateParticles);
+    return () => cancelAnimationFrame(animationFrame);
+  }, []);
   const followPointer = (event: PointerEvent<HTMLElement>) => {
     if (
       event.pointerType !== "mouse" ||
@@ -217,6 +243,12 @@ export default function App() {
     const bounds = canvas.getBoundingClientRect();
     const x = event.clientX - bounds.left;
     const y = event.clientY - bounds.top;
+    if (!pointer.current.initialized) {
+      particleRefs.current.forEach((particle) => {
+        if (particle) particle.style.transform = `translate3d(${x}px, ${y}px, 0)`;
+      });
+    }
+    pointer.current = { x, y, active: true, initialized: true };
     canvas.style.setProperty("--pointer-x", `${x}px`);
     canvas.style.setProperty("--pointer-y", `${y}px`);
     canvas.style.setProperty("--orbit-x", `${(x / bounds.width - 0.5) * 28}px`);
@@ -224,6 +256,7 @@ export default function App() {
     canvas.style.setProperty("--pointer-opacity", "1");
   };
   const resetPointer = (event: PointerEvent<HTMLElement>) => {
+    pointer.current.active = false;
     const { style } = event.currentTarget;
     style.removeProperty("--orbit-x");
     style.removeProperty("--orbit-y");
@@ -240,6 +273,21 @@ export default function App() {
         aria-hidden="true"
         className="orbit-spotlight pointer-events-none absolute inset-0 -z-10"
       />
+      <div aria-hidden="true" className="particle-trail pointer-events-none absolute inset-0 z-30">
+        {Array.from({ length: 11 }, (_, index) => (
+          <span
+            key={index}
+            ref={(node) => {
+              particleRefs.current[index] = node;
+            }}
+            style={
+              {
+                "--particle-size": `${Math.max(2.5, 7 - index * 0.42)}px`,
+              } as React.CSSProperties
+            }
+          />
+        ))}
+      </div>
       <header className="relative border-b border-white/10">
         <div className="mx-auto flex h-[72px] max-w-[1512px] items-center justify-between px-6 sm:px-10 lg:px-14">
           <div className="flex items-center gap-3">

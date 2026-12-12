@@ -71,6 +71,20 @@
     transform: translate3d(var(--orbit-x, 0px), var(--orbit-y, 0px), 0);
     transition: transform 240ms ease-out;
   }
+
+  .particle-trail span {
+    position: absolute;
+    top: calc(var(--particle-size) * -0.5);
+    left: calc(var(--particle-size) * -0.5);
+    width: var(--particle-size);
+    height: var(--particle-size);
+    border-radius: 999px;
+    background: #c7b4ff;
+    box-shadow: 0 0 8px #a17cff, 0 0 18px #8d69eb80;
+    opacity: 0;
+    will-change: transform, opacity;
+    transition: opacity 220ms ease-out;
+  }
 }
 
 @layer base {
