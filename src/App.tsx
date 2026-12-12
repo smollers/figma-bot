@@ -292,13 +292,13 @@ export default function App() {
             <button
               type="button"
               onClick={() => show("login")}
-              className="group mt-3 flex min-h-[58px] w-full cursor-pointer items-center gap-3 rounded-[12px] border border-white/60 bg-linear-to-br from-white via-[#f4effb] to-[#d9cee9] px-4 text-left text-[15px] font-bold text-[#1a1425] shadow-[0_4px_22px_#b595ff21] transition hover:brightness-110 active:scale-[.985] focus-visible:outline-[#d5c4ff]"
+              className="group mt-3 flex min-h-[58px] w-full cursor-pointer items-center gap-3 rounded-[12px] border border-[#aa98ff] bg-linear-to-r from-[#765ee8] via-[#6b52da] to-[#8c6ff2] px-4 text-left text-[15px] font-bold text-white shadow-[0_8px_28px_#765ee84d,inset_0_1px_0_#ffffff40] transition hover:border-[#c7bbff] hover:brightness-110 hover:shadow-[0_10px_34px_#896eff66,inset_0_1px_0_#ffffff50] active:scale-[.985] focus-visible:outline-[#d5c4ff]"
             >
-              <Icon name="discord" className="size-5 shrink-0 text-[#433455]" /> Continue with
+              <Icon name="discord" className="size-5 shrink-0 text-white" /> Continue with
               Discord{" "}
               <Icon
                 name="arrow"
-                className="ml-auto size-[19px] shrink-0 text-[#433455] transition-transform group-hover:translate-x-0.5"
+                className="ml-auto size-[19px] shrink-0 text-white transition-transform group-hover:translate-x-0.5"
               />
             </button>
             <p className="mt-4 flex items-center gap-2 text-sm text-[#b9b1c5]">
