@@ -1182,18 +1182,18 @@ export default function DashboardPage({
 
       <nav
         aria-label="Dashboard modules"
-        className="relative z-10 border-b border-white/8 bg-[#0e0c13]/75 px-4 py-3 backdrop-blur-lg lg:hidden"
+        className="relative z-40 border-b border-white/8 bg-[#0e0c13]/88 backdrop-blur-xl lg:hidden"
       >
-        <div className="orbit-scrollbar flex gap-2 overflow-x-auto pb-1">
+        <div className="orbit-scrollbar flex w-full overflow-x-auto">
           {visibleNavItems.map((item) => (
             <button
               type="button"
               key={item.id}
               onClick={() => setActiveId(item.id)}
-              className={`inline-flex min-h-11 shrink-0 cursor-pointer items-center gap-2 rounded-lg border px-3 text-sm transition ${
+              className={`inline-flex min-h-12 shrink-0 cursor-pointer items-center gap-2 border-y-0 border-r border-l-0 border-white/8 px-4 text-sm transition ${
                 activeId === item.id
-                  ? "border-[#9b7ddd]/40 bg-[#8f70d1]/15 text-[#e4dafb]"
-                  : "border-white/10 bg-white/[.025] text-[#aaa0b1]"
+                  ? "bg-[#8f70d1]/16 text-[#e4dafb] shadow-[inset_0_-2px_0_#a88ce2]"
+                  : "bg-transparent text-[#aaa0b1]"
               }`}
             >
               <DashboardIcon name={item.icon} className="size-[17px]" />
