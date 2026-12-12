@@ -56,6 +56,48 @@
   mask-image: radial-gradient(ellipse at 70% 47%, #000, transparent 75%);
 }
 
+.dashboard-shell {
+  background:
+    radial-gradient(ellipse at 80% 4%, #172c38 0%, transparent 36%),
+    radial-gradient(ellipse at 20% 94%, #151d32 0%, transparent 35%), #07131d;
+}
+
+.dashboard-shell::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  background-image:
+    linear-gradient(#7f9aab0a 1px, transparent 1px),
+    linear-gradient(90deg, #7f9aab0a 1px, transparent 1px);
+  background-size: 48px 48px;
+  mask-image: linear-gradient(to bottom, #000, transparent 80%);
+}
+
+.liquid-sidebar {
+  border: 1px solid #6886972e;
+  border-radius: 18px;
+  background:
+    linear-gradient(145deg, #cbe3ee10, transparent 42%),
+    linear-gradient(160deg, #132b39bd, #091923a8);
+  box-shadow:
+    inset 0 1px 0 #ffffff14,
+    inset 0 0 30px #b9d9e408,
+    0 24px 60px #0000003d;
+  -webkit-backdrop-filter: blur(22px) saturate(135%);
+  backdrop-filter: blur(22px) saturate(135%);
+}
+
+.dashboard-panel {
+  position: relative;
+  border: 1px solid #2d4654b3;
+  border-radius: 14px;
+  background: linear-gradient(145deg, #102735d9, #0a1b26e6);
+  box-shadow:
+    inset 0 1px 0 #ffffff0a,
+    0 14px 36px #020b1138;
+}
+
 @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
   .orbit-spotlight {
     background: radial-gradient(

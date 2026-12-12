@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type PointerEvent } from "react";
+import DashboardPage from "./Dashboard";
 
 type IconName = "orbit" | "discord" | "arrow" | "help" | "shield" | "close";
 
@@ -557,7 +558,7 @@ export default function App() {
   const particleRefs = useRef<Array<HTMLSpanElement | null>>([]);
   const pointer = useRef({ x: 0, y: 0, active: false, initialized: false });
   const [active, setActive] = useState<keyof typeof panels>("login");
-  const [view, setView] = useState<"login" | "help">("login");
+  const [view, setView] = useState<"login" | "help" | "dashboard">("login");
   const show = (panel: keyof typeof panels) => {
     setActive(panel);
     dialog.current?.showModal();
@@ -622,6 +623,21 @@ export default function App() {
         onBack={() => {
           setView("login");
           window.scrollTo({ top: 0, behavior: "smooth" });
+        }}
+      />
+    );
+  }
+
+  if (view === "dashboard") {
+    return (
+      <DashboardPage
+        onHelp={() => {
+          setView("help");
+          window.scrollTo({ top: 0 });
+        }}
+        onLogout={() => {
+          setView("login");
+          window.scrollTo({ top: 0 });
         }}
       />
     );
@@ -707,7 +723,10 @@ export default function App() {
             </h2>
             <button
               type="button"
-              onClick={() => show("login")}
+              onClick={() => {
+                setView("dashboard");
+                window.scrollTo({ top: 0 });
+              }}
               className="group mt-3 flex min-h-[58px] w-full cursor-pointer items-center gap-3 rounded-[12px] border border-[#aa98ff] bg-linear-to-r from-[#765ee8] via-[#6b52da] to-[#8c6ff2] px-4 text-left text-[15px] font-bold text-white shadow-[0_8px_28px_#765ee84d,inset_0_1px_0_#ffffff40] transition hover:border-[#c7bbff] hover:brightness-110 hover:shadow-[0_10px_34px_#896eff66,inset_0_1px_0_#ffffff50] active:scale-[.985] focus-visible:outline-[#d5c4ff]"
             >
               <Icon name="discord" className="size-5 shrink-0 text-white" /> Continue with Discord{" "}
