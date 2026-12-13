@@ -1197,7 +1197,10 @@ function EconomyPage({ isStaff }: { isStaff: boolean }) {
   const [memberSearch, setMemberSearch] = useState("");
   const [selectedMember, setSelectedMember] = useState(false);
   const [memberBalance, setMemberBalance] = useState(12480);
+  const [balanceMode, setBalanceMode] = useState<"add" | "deduct" | "replace">("add");
   const [balanceAdjustment, setBalanceAdjustment] = useState("");
+  const [balanceReason, setBalanceReason] = useState("");
+  const [showBalanceGraph, setShowBalanceGraph] = useState(true);
   const [newInventoryItem, setNewInventoryItem] = useState("");
   const [inventory, setInventory] = useState([
     { name: "Nebula profile frame", quantity: 1 },
@@ -1238,10 +1241,17 @@ function EconomyPage({ isStaff }: { isStaff: boolean }) {
     setNewInventoryItem("");
   };
   const applyBalanceAdjustment = () => {
-    const adjustment = Number(balanceAdjustment);
-    if (!Number.isFinite(adjustment) || adjustment === 0) return;
-    setMemberBalance((current) => Math.max(0, current + adjustment));
+    const amount = Number(balanceAdjustment);
+    if (!Number.isFinite(amount) || amount < 0 || (amount === 0 && balanceMode !== "replace")) return;
+    setMemberBalance((current) =>
+      balanceMode === "replace"
+        ? amount
+        : balanceMode === "deduct"
+          ? Math.max(0, current - amount)
+          : current + amount,
+    );
     setBalanceAdjustment("");
+    setBalanceReason("");
   };
 
   return (
@@ -1539,9 +1549,9 @@ function EconomyPage({ isStaff }: { isStaff: boolean }) {
 
                 <div className="grid gap-px bg-white/[.055] sm:grid-cols-3">
                   {[
-                    ["Current balance", `${memberBalance.toLocaleString()} credits`],
                     ["Lifetime earned", "48,920 credits"],
                     ["Messages sent", "18,462"],
+                    ["Wallet rank", "#18"],
                   ].map(([label, value]) => (
                     <div key={label} className="bg-[#120f17] p-5">
                       <p className="text-[10px] text-[#81778a]">{label}</p>
@@ -1551,24 +1561,173 @@ function EconomyPage({ isStaff }: { isStaff: boolean }) {
                 </div>
               </article>
 
-              <div className="grid gap-4 xl:grid-cols-2">
-                <article className="dashboard-panel p-5 sm:p-6">
-                  <div className="flex items-start justify-between gap-3">
+              <article className="dashboard-panel overflow-hidden">
+                <div className="grid lg:grid-cols-[.8fr_1.2fr]">
+                  <div className="border-b border-white/[.065] p-5 sm:p-6 lg:border-r lg:border-b-0">
                     <div>
-                      <h3 className="text-sm font-semibold text-[#eee8f2]">Balance history</h3>
-                      <p className="mt-1 text-xs text-[#81778a]">Last 30 days</p>
+                      <p className="font-mono text-[9px] tracking-[.16em] text-[#84E855]">
+                        MEMBER BALANCE
+                      </p>
+                      <div className="mt-3 flex items-start justify-between gap-3">
+                        <div>
+                          <p className="text-xs text-[#81778a]">Current available balance</p>
+                          <p className="mt-2 font-display text-3xl font-bold tracking-[-.045em] text-white sm:text-4xl">
+                            {memberBalance.toLocaleString()}
+                            <span className="ml-2 text-base text-[#84E855]">credits</span>
+                          </p>
+                        </div>
+                        <span className="grid size-10 shrink-0 place-items-center rounded-xl border border-[#84E855]/20 bg-[#84E855]/10 text-[#84E855]">
+                          <DashboardIcon name="shop" className="size-[18px]" />
+                        </span>
+                      </div>
+                      <div className="mt-6 grid grid-cols-2 gap-3">
+                        <div className="rounded-xl border border-white/[.065] bg-white/[.025] p-3">
+                          <p className="text-[10px] text-[#81778a]">30-day change</p>
+                          <p className="mt-1 text-sm font-semibold text-[#84E855]">+12.4%</p>
+                        </div>
+                        <div className="rounded-xl border border-white/[.065] bg-white/[.025] p-3">
+                          <p className="text-[10px] text-[#81778a]">Last updated</p>
+                          <p className="mt-1 text-sm font-semibold text-[#d8d0dd]">Just now</p>
+                        </div>
+                      </div>
                     </div>
-                    <span className="text-xs font-semibold text-[#84E855]">+12.4%</span>
                   </div>
-                  <EconomyChart
-                    id="member-balance"
-                    color="#84E855"
-                    path="M0 138 C42 132 65 116 105 122 S168 84 215 98 S278 72 322 88 S390 48 438 62 S520 31 600 40"
-                    labels={["01", "07", "14", "21", "28", "30"]}
-                  />
-                </article>
 
-                <article className="dashboard-panel p-5 sm:p-6">
+                  <div className="p-5 sm:p-6">
+                    <div>
+                      <h3 className="text-sm font-semibold text-[#eee8f2]">Edit balance</h3>
+                      <p className="mt-1 text-xs leading-5 text-[#81778a]">
+                        Choose how this adjustment should affect the member&apos;s wallet.
+                      </p>
+                    </div>
+                    <div className="mt-4 grid grid-cols-3 rounded-xl border border-white/10 bg-black/20 p-1">
+                      {(["add", "deduct", "replace"] as const).map((mode) => (
+                        <button
+                          key={mode}
+                          type="button"
+                          onClick={() => setBalanceMode(mode)}
+                          className={`min-h-10 cursor-pointer rounded-lg px-2 text-xs font-semibold capitalize transition ${
+                            balanceMode === mode
+                              ? mode === "deduct"
+                                ? "bg-[#b08be8]/15 text-[#d5c2f3] shadow-[inset_0_0_0_1px_#b08be833]"
+                                : "bg-[#84E855]/12 text-[#a8f087] shadow-[inset_0_0_0_1px_#84E85533]"
+                              : "text-[#81778a] hover:text-[#cfc6d5]"
+                          }`}
+                        >
+                          {mode} balance
+                        </button>
+                      ))}
+                    </div>
+                    <div className="mt-4 grid gap-3 sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
+                      <label className="text-[10px] text-[#81778a]">
+                        AMOUNT
+                        <div className="mt-2 flex min-h-11 items-center rounded-lg border border-white/10 bg-black/20 px-3 focus-within:border-[#84E855]/30">
+                          <input
+                            type="number"
+                            min="0"
+                            value={balanceAdjustment}
+                            onChange={(event) => setBalanceAdjustment(event.target.value)}
+                            placeholder="0"
+                            className="min-w-0 flex-1 bg-transparent text-sm text-white outline-none placeholder:text-[#625968]"
+                          />
+                          <span className="text-[10px] text-[#706677]">CREDITS</span>
+                        </div>
+                      </label>
+                      <label className="text-[10px] text-[#81778a]">
+                        REASON · OPTIONAL
+                        <input
+                          value={balanceReason}
+                          onChange={(event) => setBalanceReason(event.target.value)}
+                          placeholder="Administrative note"
+                          className="mt-2 min-h-11 w-full rounded-lg border border-white/10 bg-black/20 px-3 text-sm text-white outline-none placeholder:text-[#625968] focus:border-[#84E855]/30"
+                        />
+                      </label>
+                    </div>
+                    {balanceMode !== "replace" && (
+                      <div className="mt-3 flex flex-wrap items-center gap-2">
+                        <span className="mr-1 text-[10px] text-[#706677]">QUICK AMOUNT</span>
+                        {[100, 500, 1000, 5000].map((amount) => (
+                          <button
+                            key={amount}
+                            type="button"
+                            onClick={() => setBalanceAdjustment(String(amount))}
+                            className="min-h-8 cursor-pointer rounded-lg border border-white/[.075] bg-white/[.025] px-2.5 text-[10px] text-[#a99eaf] transition hover:bg-white/[.06] hover:text-white"
+                          >
+                            {amount.toLocaleString()}
+                          </button>
+                        ))}
+                      </div>
+                    )}
+                    <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-white/[.065] pt-4">
+                      <p className="text-xs text-[#81778a]">
+                        New balance:{" "}
+                        <span className="font-semibold text-[#d8d0dd]">
+                          {(
+                            balanceMode === "replace"
+                              ? Math.max(0, Number(balanceAdjustment) || 0)
+                              : balanceMode === "deduct"
+                                ? Math.max(0, memberBalance - (Number(balanceAdjustment) || 0))
+                                : memberBalance + (Number(balanceAdjustment) || 0)
+                          ).toLocaleString()}{" "}
+                          credits
+                        </span>
+                      </p>
+                      <button
+                        type="button"
+                        onClick={applyBalanceAdjustment}
+                        className="min-h-10 cursor-pointer rounded-lg bg-[#84E855] px-4 text-xs font-bold text-[#10200a] transition hover:brightness-110"
+                      >
+                        {balanceMode === "add"
+                          ? "Add credits"
+                          : balanceMode === "deduct"
+                            ? "Deduct credits"
+                            : "Replace balance"}
+                      </button>
+                    </div>
+                  </div>
+                </div>
+
+                <div className="border-t border-white/[.065]">
+                  <button
+                    type="button"
+                    onClick={() => setShowBalanceGraph((visible) => !visible)}
+                    aria-expanded={showBalanceGraph}
+                    className="flex min-h-12 w-full cursor-pointer items-center gap-3 px-5 text-left transition hover:bg-white/[.025] sm:px-6"
+                  >
+                    <span className="text-xs font-semibold text-[#d8d0dd]">Balance history</span>
+                    <span className="text-[10px] text-[#756b7e]">Last 30 days</span>
+                    <span className="ml-auto text-[10px] font-semibold text-[#84E855]">
+                      {showBalanceGraph ? "Hide graph" : "Show graph"}
+                    </span>
+                    <DashboardIcon
+                      name="arrow"
+                      className={`size-3.5 text-[#81778a] transition-transform duration-300 ${
+                        showBalanceGraph ? "-rotate-90" : "rotate-90"
+                      }`}
+                    />
+                  </button>
+                  <div
+                    className={`grid transition-[grid-template-rows,opacity] duration-500 ease-out ${
+                      showBalanceGraph
+                        ? "grid-rows-[1fr] opacity-100"
+                        : "grid-rows-[0fr] opacity-0"
+                    }`}
+                  >
+                    <div className="overflow-hidden">
+                      <div className="border-t border-white/[.055] px-5 pb-5 sm:px-6 sm:pb-6">
+                        <EconomyChart
+                          id="member-balance"
+                          color="#84E855"
+                          path="M0 138 C42 132 65 116 105 122 S168 84 215 98 S278 72 322 88 S390 48 438 62 S520 31 600 40"
+                          labels={["01", "07", "14", "21", "28", "30"]}
+                        />
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </article>
+
+              <article className="dashboard-panel p-5 sm:p-6">
                   <div className="flex items-start justify-between gap-3">
                     <div>
                       <h3 className="text-sm font-semibold text-[#eee8f2]">Messages sent</h3>
@@ -1582,8 +1741,7 @@ function EconomyPage({ isStaff }: { isStaff: boolean }) {
                     path="M0 125 C48 116 68 58 112 82 S180 132 226 94 S292 42 338 72 S405 124 456 86 S524 45 600 66"
                     labels={["MON", "TUE", "WED", "THU", "FRI", "SAT", "SUN"]}
                   />
-                </article>
-              </div>
+              </article>
 
               <div className="grid gap-4 xl:grid-cols-[.8fr_1.2fr]">
                 <article className="dashboard-panel p-5 sm:p-6">
@@ -1646,32 +1804,7 @@ function EconomyPage({ isStaff }: { isStaff: boolean }) {
                 </article>
               </div>
 
-              <div className="grid gap-4 xl:grid-cols-[.72fr_1.28fr]">
-                <article className="dashboard-panel p-5 sm:p-6">
-                  <h3 className="text-sm font-semibold text-[#eee8f2]">Adjust balance</h3>
-                  <p className="mt-1 text-xs leading-5 text-[#81778a]">
-                    Add or deduct credits from this member.
-                  </p>
-                  <label className="mt-5 block text-[10px] text-[#81778a]">
-                    CREDIT ADJUSTMENT
-                    <input
-                      type="number"
-                      value={balanceAdjustment}
-                      onChange={(event) => setBalanceAdjustment(event.target.value)}
-                      placeholder="Use a negative value to deduct"
-                      className="mt-2 min-h-11 w-full rounded-lg border border-white/10 bg-black/20 px-3 text-sm text-white outline-none placeholder:text-[#625968] focus:border-[#84E855]/30"
-                    />
-                  </label>
-                  <button
-                    type="button"
-                    onClick={applyBalanceAdjustment}
-                    className="mt-3 min-h-11 w-full cursor-pointer rounded-lg bg-[#84E855] px-4 text-sm font-bold text-[#10200a] transition hover:brightness-110"
-                  >
-                    Apply adjustment
-                  </button>
-                </article>
-
-                <article className="dashboard-panel overflow-hidden">
+              <article className="dashboard-panel overflow-hidden">
                   <div className="border-b border-white/[.065] px-5 py-4">
                     <h3 className="text-sm font-semibold text-[#eee8f2]">Inventory</h3>
                     <p className="mt-1 text-xs text-[#81778a]">
@@ -1727,8 +1860,7 @@ function EconomyPage({ isStaff }: { isStaff: boolean }) {
                       Add custom item
                     </button>
                   </div>
-                </article>
-              </div>
+              </article>
             </div>
           )}
         </section>
