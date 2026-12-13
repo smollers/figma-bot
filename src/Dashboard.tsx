@@ -1195,6 +1195,15 @@ function EconomyChart({
 function EconomyPage({ isStaff }: { isStaff: boolean }) {
   const [range, setRange] = useState<"weekly" | "monthly" | "custom">("weekly");
   const [memberSearch, setMemberSearch] = useState("");
+  const [selectedMember, setSelectedMember] = useState(false);
+  const [memberBalance, setMemberBalance] = useState(12480);
+  const [balanceAdjustment, setBalanceAdjustment] = useState("");
+  const [newInventoryItem, setNewInventoryItem] = useState("");
+  const [inventory, setInventory] = useState([
+    { name: "Nebula profile frame", quantity: 1 },
+    { name: "Double XP boost", quantity: 2 },
+    { name: "Golden raffle ticket", quantity: 4 },
+  ]);
 
   const chartLabels =
     range === "weekly"
@@ -1202,6 +1211,38 @@ function EconomyPage({ isStaff }: { isStaff: boolean }) {
       : range === "monthly"
         ? ["01", "07", "14", "21", "28", "30"]
         : ["START", "25%", "50%", "75%", "END"];
+  const placeholderMatches =
+    memberSearch.trim() === "" ||
+    "@placeholder_username".includes(memberSearch.trim().toLowerCase()) ||
+    "123456789012345678".includes(memberSearch.trim());
+  const updateInventoryQuantity = (name: string, change: number) => {
+    setInventory((current) =>
+      current
+        .map((item) =>
+          item.name === name ? { ...item, quantity: Math.max(0, item.quantity + change) } : item,
+        )
+        .filter((item) => item.quantity > 0),
+    );
+  };
+  const addInventoryItem = () => {
+    const itemName = newInventoryItem.trim();
+    if (!itemName) return;
+    setInventory((current) => {
+      const existing = current.find((item) => item.name.toLowerCase() === itemName.toLowerCase());
+      return existing
+        ? current.map((item) =>
+            item === existing ? { ...item, quantity: item.quantity + 1 } : item,
+          )
+        : [...current, { name: itemName, quantity: 1 }];
+    });
+    setNewInventoryItem("");
+  };
+  const applyBalanceAdjustment = () => {
+    const adjustment = Number(balanceAdjustment);
+    if (!Number.isFinite(adjustment) || adjustment === 0) return;
+    setMemberBalance((current) => Math.max(0, current + adjustment));
+    setBalanceAdjustment("");
+  };
 
   return (
     <div className="space-y-6">
@@ -1423,23 +1464,273 @@ function EconomyPage({ isStaff }: { isStaff: boolean }) {
                 </span>
               </label>
             </div>
-            <div className="grid min-h-[170px] place-items-center p-6 text-center">
-              <div>
-                <DashboardIcon
-                  name={memberSearch ? "search" : "users"}
-                  className="mx-auto size-6 text-[#776c7f]"
-                />
-                <p className="mt-3 text-sm font-medium text-[#b7adbd]">
-                  {memberSearch ? `Ready to search for “${memberSearch}”` : "Find a member wallet"}
-                </p>
-                <p className="mt-1 max-w-sm text-xs leading-5 text-[#746a7b]">
-                  {memberSearch
-                    ? "Results will appear here when the member search endpoint is connected."
-                    : "Enter a name or Discord ID to view a backend-provided balance and transaction summary."}
-                </p>
-              </div>
+            <div className="p-3 sm:p-4">
+              {placeholderMatches ? (
+                <button
+                  type="button"
+                  onClick={() => setSelectedMember(true)}
+                  className={`flex min-h-[76px] w-full cursor-pointer items-center gap-3 rounded-xl border p-3 text-left transition ${
+                    selectedMember
+                      ? "border-[#84E855]/25 bg-[#84E855]/[.06]"
+                      : "border-white/[.065] bg-white/[.025] hover:border-white/15 hover:bg-white/[.045]"
+                  }`}
+                >
+                  <span className="grid size-12 shrink-0 place-items-center rounded-full border border-[#b99deb]/25 bg-linear-to-br from-[#8969ca] to-[#30243f] text-sm font-bold text-white shadow-[0_0_20px_#8f70d133]">
+                    PU
+                  </span>
+                  <span className="min-w-0 flex-1">
+                    <span className="flex flex-wrap items-center gap-x-3 gap-y-1">
+                      <span className="text-sm font-semibold text-[#eee8f2]">
+                        @placeholder_username
+                      </span>
+                      <span className="font-mono text-[10px] text-[#81778a]">
+                        123456789012345678
+                      </span>
+                    </span>
+                    <span className="mt-1 block text-xs text-[#756b7e]">
+                      Placeholder member · click to inspect economy profile
+                    </span>
+                  </span>
+                  <DashboardIcon
+                    name="arrow"
+                    className="size-4 shrink-0 text-[#81778a]"
+                  />
+                </button>
+              ) : (
+                <div className="grid min-h-[120px] place-items-center text-center">
+                  <div>
+                    <DashboardIcon name="search" className="mx-auto size-6 text-[#776c7f]" />
+                    <p className="mt-3 text-sm font-medium text-[#b7adbd]">No sample member found</p>
+                    <p className="mt-1 text-xs text-[#746a7b]">
+                      Live results will appear when the member endpoint is connected.
+                    </p>
+                  </div>
+                </div>
+              )}
             </div>
           </article>
+
+          {selectedMember && (
+            <div className="mt-4 space-y-4 motion-safe:animate-[enter_180ms_ease-out_both]">
+              <article className="dashboard-panel overflow-hidden">
+                <div className="flex flex-wrap items-center gap-4 border-b border-white/[.065] p-5 sm:p-6">
+                  <span className="grid size-14 shrink-0 place-items-center rounded-full border border-[#b99deb]/25 bg-linear-to-br from-[#8969ca] to-[#30243f] text-base font-bold text-white shadow-[0_0_24px_#8f70d140]">
+                    PU
+                  </span>
+                  <div className="min-w-0 flex-1">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <h3 className="text-base font-semibold text-[#f2edf6]">
+                        @placeholder_username
+                      </h3>
+                      <StatusPill tone="violet">Sample member</StatusPill>
+                    </div>
+                    <p className="mt-1 font-mono text-[10px] text-[#81778a]">
+                      USER ID · 123456789012345678
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => setSelectedMember(false)}
+                    className="min-h-9 cursor-pointer rounded-lg border border-white/10 px-3 text-xs text-[#a99eaf] transition hover:bg-white/[.05] hover:text-white"
+                  >
+                    Close profile
+                  </button>
+                </div>
+
+                <div className="grid gap-px bg-white/[.055] sm:grid-cols-3">
+                  {[
+                    ["Current balance", `${memberBalance.toLocaleString()} credits`],
+                    ["Lifetime earned", "48,920 credits"],
+                    ["Messages sent", "18,462"],
+                  ].map(([label, value]) => (
+                    <div key={label} className="bg-[#120f17] p-5">
+                      <p className="text-[10px] text-[#81778a]">{label}</p>
+                      <p className="mt-2 font-display text-xl font-bold text-[#f3eef6]">{value}</p>
+                    </div>
+                  ))}
+                </div>
+              </article>
+
+              <div className="grid gap-4 xl:grid-cols-2">
+                <article className="dashboard-panel p-5 sm:p-6">
+                  <div className="flex items-start justify-between gap-3">
+                    <div>
+                      <h3 className="text-sm font-semibold text-[#eee8f2]">Balance history</h3>
+                      <p className="mt-1 text-xs text-[#81778a]">Last 30 days</p>
+                    </div>
+                    <span className="text-xs font-semibold text-[#84E855]">+12.4%</span>
+                  </div>
+                  <EconomyChart
+                    id="member-balance"
+                    color="#84E855"
+                    path="M0 138 C42 132 65 116 105 122 S168 84 215 98 S278 72 322 88 S390 48 438 62 S520 31 600 40"
+                    labels={["01", "07", "14", "21", "28", "30"]}
+                  />
+                </article>
+
+                <article className="dashboard-panel p-5 sm:p-6">
+                  <div className="flex items-start justify-between gap-3">
+                    <div>
+                      <h3 className="text-sm font-semibold text-[#eee8f2]">Messages sent</h3>
+                      <p className="mt-1 text-xs text-[#81778a]">Daily activity this week</p>
+                    </div>
+                    <span className="text-xs font-semibold text-[#c5acef]">1,284 total</span>
+                  </div>
+                  <EconomyChart
+                    id="member-messages"
+                    color="#b08be8"
+                    path="M0 125 C48 116 68 58 112 82 S180 132 226 94 S292 42 338 72 S405 124 456 86 S524 45 600 66"
+                    labels={["MON", "TUE", "WED", "THU", "FRI", "SAT", "SUN"]}
+                  />
+                </article>
+              </div>
+
+              <div className="grid gap-4 xl:grid-cols-[.8fr_1.2fr]">
+                <article className="dashboard-panel p-5 sm:p-6">
+                  <h3 className="text-sm font-semibold text-[#eee8f2]">Most active channels</h3>
+                  <p className="mt-1 text-xs text-[#81778a]">Share of member messages</p>
+                  <div className="mt-5 space-y-4">
+                    {[
+                      ["# general", 42],
+                      ["# giveaways", 27],
+                      ["# off-topic", 18],
+                      ["# support", 13],
+                    ].map(([channel, share]) => (
+                      <div key={channel as string}>
+                        <div className="mb-2 flex justify-between text-xs">
+                          <span className="text-[#cfc6d5]">{channel}</span>
+                          <span className="text-[#81778a]">{share}%</span>
+                        </div>
+                        <div className="h-1.5 overflow-hidden rounded-full bg-white/[.06]">
+                          <div
+                            className="h-full rounded-full bg-linear-to-r from-[#84E855] to-[#b08be8]"
+                            style={{ width: `${share}%` }}
+                          />
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </article>
+
+                <article className="dashboard-panel overflow-hidden">
+                  <div className="border-b border-white/[.065] px-5 py-4">
+                    <h3 className="text-sm font-semibold text-[#eee8f2]">Transaction history</h3>
+                    <p className="mt-1 text-xs text-[#81778a]">All recorded sample transactions</p>
+                  </div>
+                  <div className="divide-y divide-white/[.055]">
+                    {[
+                      ["Daily activity reward", "Jun 20, 2025 · 09:42", "+250", true],
+                      ["Nebula profile frame", "Jun 19, 2025 · 18:10", "−1,200", false],
+                      ["Giveaway participation", "Jun 18, 2025 · 14:25", "+500", true],
+                      ["Double XP boost", "Jun 16, 2025 · 20:03", "−300", false],
+                      ["Weekly message reward", "Jun 15, 2025 · 08:00", "+1,000", true],
+                    ].map(([label, date, amount, positive]) => (
+                      <div key={label as string} className="flex min-h-[62px] items-center gap-3 px-5">
+                        <span
+                          className={`size-2 rounded-full ${positive ? "bg-[#84E855]" : "bg-[#b08be8]"}`}
+                        />
+                        <div className="min-w-0 flex-1">
+                          <p className="truncate text-xs font-medium text-[#d8d0dd]">{label}</p>
+                          <p className="mt-1 text-[10px] text-[#706677]">{date}</p>
+                        </div>
+                        <span
+                          className={`text-xs font-semibold ${
+                            positive ? "text-[#84E855]" : "text-[#c8bdd0]"
+                          }`}
+                        >
+                          {amount}
+                        </span>
+                      </div>
+                    ))}
+                  </div>
+                </article>
+              </div>
+
+              <div className="grid gap-4 xl:grid-cols-[.72fr_1.28fr]">
+                <article className="dashboard-panel p-5 sm:p-6">
+                  <h3 className="text-sm font-semibold text-[#eee8f2]">Adjust balance</h3>
+                  <p className="mt-1 text-xs leading-5 text-[#81778a]">
+                    Add or deduct credits from this member.
+                  </p>
+                  <label className="mt-5 block text-[10px] text-[#81778a]">
+                    CREDIT ADJUSTMENT
+                    <input
+                      type="number"
+                      value={balanceAdjustment}
+                      onChange={(event) => setBalanceAdjustment(event.target.value)}
+                      placeholder="Use a negative value to deduct"
+                      className="mt-2 min-h-11 w-full rounded-lg border border-white/10 bg-black/20 px-3 text-sm text-white outline-none placeholder:text-[#625968] focus:border-[#84E855]/30"
+                    />
+                  </label>
+                  <button
+                    type="button"
+                    onClick={applyBalanceAdjustment}
+                    className="mt-3 min-h-11 w-full cursor-pointer rounded-lg bg-[#84E855] px-4 text-sm font-bold text-[#10200a] transition hover:brightness-110"
+                  >
+                    Apply adjustment
+                  </button>
+                </article>
+
+                <article className="dashboard-panel overflow-hidden">
+                  <div className="border-b border-white/[.065] px-5 py-4">
+                    <h3 className="text-sm font-semibold text-[#eee8f2]">Inventory</h3>
+                    <p className="mt-1 text-xs text-[#81778a]">
+                      Shop items owned by this member.
+                    </p>
+                  </div>
+                  <div className="divide-y divide-white/[.055]">
+                    {inventory.map((item) => (
+                      <div key={item.name} className="flex min-h-[62px] items-center gap-3 px-5">
+                        <span className="grid size-8 place-items-center rounded-lg bg-[#b08be8]/10 text-[#c5acef]">
+                          <DashboardIcon name="gift" className="size-4" />
+                        </span>
+                        <span className="min-w-0 flex-1 truncate text-xs font-medium text-[#d8d0dd]">
+                          {item.name}
+                        </span>
+                        <button
+                          type="button"
+                          onClick={() => updateInventoryQuantity(item.name, -1)}
+                          className="grid size-8 cursor-pointer place-items-center rounded-lg border border-white/10 text-[#a99eaf] hover:bg-white/[.05] hover:text-white"
+                          aria-label={`Remove one ${item.name}`}
+                        >
+                          −
+                        </button>
+                        <span className="w-5 text-center text-xs font-semibold text-white">
+                          {item.quantity}
+                        </span>
+                        <button
+                          type="button"
+                          onClick={() => updateInventoryQuantity(item.name, 1)}
+                          className="grid size-8 cursor-pointer place-items-center rounded-lg border border-white/10 text-[#a99eaf] hover:bg-white/[.05] hover:text-white"
+                          aria-label={`Add one ${item.name}`}
+                        >
+                          +
+                        </button>
+                      </div>
+                    ))}
+                  </div>
+                  <div className="flex flex-col gap-2 border-t border-white/[.065] p-4 sm:flex-row">
+                    <input
+                      value={newInventoryItem}
+                      onChange={(event) => setNewInventoryItem(event.target.value)}
+                      onKeyDown={(event) => {
+                        if (event.key === "Enter") addInventoryItem();
+                      }}
+                      placeholder="Custom inventory item"
+                      className="min-h-11 min-w-0 flex-1 rounded-lg border border-white/10 bg-black/20 px-3 text-sm text-white outline-none placeholder:text-[#625968] focus:border-[#b08be8]/30"
+                    />
+                    <button
+                      type="button"
+                      onClick={addInventoryItem}
+                      className="min-h-11 cursor-pointer rounded-lg border border-[#b08be8]/25 bg-[#b08be8]/10 px-4 text-xs font-semibold text-[#d0bcf2] transition hover:bg-[#b08be8]/15"
+                    >
+                      Add custom item
+                    </button>
+                  </div>
+                </article>
+              </div>
+            </div>
+          )}
         </section>
       )}
     </div>
