@@ -1139,15 +1139,33 @@ function EconomyChart({
   path,
   color,
   labels,
+  values,
+  valueLabel = "Value",
 }: {
   id: string;
   path: string;
   color: string;
   labels: string[];
+  values?: string[];
+  valueLabel?: string;
 }) {
+  const [hoveredIndex, setHoveredIndex] = useState<number | null>(null);
+  const activeIndex = hoveredIndex ?? 0;
+  const activeLeft = labels.length > 1 ? (activeIndex / (labels.length - 1)) * 100 : 50;
+  const displayValues =
+    values ?? labels.map((_, index) => (840 + index * 317 + ((index * 173) % 520)).toLocaleString());
+
   return (
     <div className="mt-5">
-      <div className="relative h-44 overflow-hidden rounded-xl border border-white/[.055] bg-black/15">
+      <div
+        className="group/chart relative h-44 touch-pan-y overflow-hidden rounded-xl border border-white/[.055] bg-black/15"
+        onPointerMove={(event) => {
+          const bounds = event.currentTarget.getBoundingClientRect();
+          const progress = Math.max(0, Math.min(0.999, (event.clientX - bounds.left) / bounds.width));
+          setHoveredIndex(Math.min(labels.length - 1, Math.floor(progress * labels.length)));
+        }}
+        onPointerLeave={() => setHoveredIndex(null)}
+      >
         <div className="absolute inset-0 flex flex-col justify-between py-4">
           {[0, 1, 2, 3].map((line) => (
             <span key={line} className="h-px w-full bg-white/[.045]" />
@@ -1182,6 +1200,41 @@ function EconomyChart({
             filter={`url(#${id}-glow)`}
           />
         </svg>
+        <div
+          aria-hidden="true"
+          className={`pointer-events-none absolute inset-y-0 w-px bg-white/25 transition-[left,opacity] duration-200 ${
+            hoveredIndex === null ? "opacity-0" : "opacity-100"
+          }`}
+          style={{ left: `${activeLeft}%` }}
+        />
+        <span
+          aria-hidden="true"
+          className={`pointer-events-none absolute top-1/2 size-3 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-[#16121b] transition-[left,opacity,transform] duration-200 ${
+            hoveredIndex === null ? "scale-50 opacity-0" : "scale-100 opacity-100"
+          }`}
+          style={{ left: `${activeLeft}%`, backgroundColor: color, boxShadow: `0 0 16px ${color}` }}
+        />
+        <div
+          className={`pointer-events-none absolute top-3 z-10 min-w-[138px] rounded-xl border border-white/10 bg-[#111014]/90 p-3 shadow-2xl backdrop-blur-xl transition-[left,opacity,transform] duration-200 ${
+            hoveredIndex === null ? "translate-y-2 opacity-0" : "translate-y-0 opacity-100"
+          }`}
+          style={{
+            left: `${Math.max(18, Math.min(82, activeLeft))}%`,
+            transform: "translateX(-50%)",
+          }}
+        >
+          <div className="flex items-center justify-between gap-3">
+            <span className="font-mono text-[9px] text-[#8d8394]">{labels[activeIndex]}</span>
+            <span className="size-1.5 rounded-full" style={{ backgroundColor: color }} />
+          </div>
+          <p className="mt-1 text-xs font-semibold text-white">
+            {valueLabel}: {displayValues[activeIndex]}
+          </p>
+          <p className="mt-1 text-[9px] text-[#756b7e]">
+            Jun {String(14 + activeIndex).padStart(2, "0")} ·{" "}
+            {String(9 + ((activeIndex * 2) % 12)).padStart(2, "0")}:00 UTC
+          </p>
+        </div>
       </div>
       <div className="mt-2 flex justify-between font-mono text-[9px] text-[#6f6577]">
         {labels.map((label) => (
@@ -1303,6 +1356,8 @@ function EconomyPage({ isStaff }: { isStaff: boolean }) {
               color="#84E855"
               path="M0 145 C45 142 60 112 105 122 S170 82 220 96 S280 68 325 82 S390 50 435 67 S505 32 600 42"
               labels={["MON", "TUE", "WED", "THU", "FRI", "SAT", "SUN"]}
+              values={["120", "280", "460", "710", "980", "1,420", "1,840"]}
+              valueLabel="Earned"
             />
           </article>
 
@@ -1423,6 +1478,7 @@ function EconomyPage({ isStaff }: { isStaff: boolean }) {
                 color="#84E855"
                 path="M0 132 C50 123 76 140 118 116 S190 98 230 104 S298 65 342 77 S410 48 460 58 S530 38 600 30"
                 labels={chartLabels}
+                valueLabel="Supply"
               />
             </article>
 
@@ -1443,6 +1499,7 @@ function EconomyPage({ isStaff }: { isStaff: boolean }) {
                 color="#b08be8"
                 path="M0 118 C42 92 75 128 115 100 S180 72 220 105 S290 124 330 86 S405 52 448 78 S520 110 600 55"
                 labels={chartLabels}
+                valueLabel="Spent"
               />
             </article>
           </div>
@@ -1720,14 +1777,60 @@ function EconomyPage({ isStaff }: { isStaff: boolean }) {
                           color="#84E855"
                           path="M0 138 C42 132 65 116 105 122 S168 84 215 98 S278 72 322 88 S390 48 438 62 S520 31 600 40"
                           labels={["01", "07", "14", "21", "28", "30"]}
+                          values={["9,840", "10,120", "10,760", "11,340", "11,920", "12,480"]}
+                          valueLabel="Balance"
                         />
+                        <div className="mt-5 overflow-hidden rounded-xl border border-white/[.065] bg-black/10">
+                          <div className="border-b border-white/[.065] px-4 py-3">
+                            <h3 className="text-xs font-semibold text-[#eee8f2]">
+                              Balance transaction history
+                            </h3>
+                            <p className="mt-1 text-[10px] text-[#81778a]">
+                              Transactions included in this balance period
+                            </p>
+                          </div>
+                          <div className="divide-y divide-white/[.055]">
+                            {[
+                              ["Daily activity reward", "Jun 20, 2025 · 09:42", "+250", true],
+                              ["Nebula profile frame", "Jun 19, 2025 · 18:10", "−1,200", false],
+                              ["Giveaway participation", "Jun 18, 2025 · 14:25", "+500", true],
+                              ["Double XP boost", "Jun 16, 2025 · 20:03", "−300", false],
+                              ["Weekly message reward", "Jun 15, 2025 · 08:00", "+1,000", true],
+                            ].map(([label, date, amount, positive]) => (
+                              <div
+                                key={label as string}
+                                className="flex min-h-[58px] items-center gap-3 px-4"
+                              >
+                                <span
+                                  className={`size-2 rounded-full ${
+                                    positive ? "bg-[#84E855]" : "bg-[#b08be8]"
+                                  }`}
+                                />
+                                <div className="min-w-0 flex-1">
+                                  <p className="truncate text-xs font-medium text-[#d8d0dd]">
+                                    {label}
+                                  </p>
+                                  <p className="mt-1 text-[10px] text-[#706677]">{date}</p>
+                                </div>
+                                <span
+                                  className={`text-xs font-semibold ${
+                                    positive ? "text-[#84E855]" : "text-[#c8bdd0]"
+                                  }`}
+                                >
+                                  {amount}
+                                </span>
+                              </div>
+                            ))}
+                          </div>
+                        </div>
                       </div>
                     </div>
                   </div>
                 </div>
               </article>
 
-              <article className="dashboard-panel p-5 sm:p-6">
+              <div className="grid gap-4 xl:grid-cols-2">
+                <article className="dashboard-panel p-5 sm:p-6">
                   <div className="flex items-start justify-between gap-3">
                     <div>
                       <h3 className="text-sm font-semibold text-[#eee8f2]">Messages sent</h3>
@@ -1740,10 +1843,11 @@ function EconomyPage({ isStaff }: { isStaff: boolean }) {
                     color="#b08be8"
                     path="M0 125 C48 116 68 58 112 82 S180 132 226 94 S292 42 338 72 S405 124 456 86 S524 45 600 66"
                     labels={["MON", "TUE", "WED", "THU", "FRI", "SAT", "SUN"]}
+                    values={["124", "188", "146", "221", "174", "206", "225"]}
+                    valueLabel="Messages"
                   />
-              </article>
+                </article>
 
-              <div className="grid gap-4 xl:grid-cols-[.8fr_1.2fr]">
                 <article className="dashboard-panel p-5 sm:p-6">
                   <h3 className="text-sm font-semibold text-[#eee8f2]">Most active channels</h3>
                   <p className="mt-1 text-xs text-[#81778a]">Share of member messages</p>
@@ -1765,39 +1869,6 @@ function EconomyPage({ isStaff }: { isStaff: boolean }) {
                             style={{ width: `${share}%` }}
                           />
                         </div>
-                      </div>
-                    ))}
-                  </div>
-                </article>
-
-                <article className="dashboard-panel overflow-hidden">
-                  <div className="border-b border-white/[.065] px-5 py-4">
-                    <h3 className="text-sm font-semibold text-[#eee8f2]">Transaction history</h3>
-                    <p className="mt-1 text-xs text-[#81778a]">All recorded sample transactions</p>
-                  </div>
-                  <div className="divide-y divide-white/[.055]">
-                    {[
-                      ["Daily activity reward", "Jun 20, 2025 · 09:42", "+250", true],
-                      ["Nebula profile frame", "Jun 19, 2025 · 18:10", "−1,200", false],
-                      ["Giveaway participation", "Jun 18, 2025 · 14:25", "+500", true],
-                      ["Double XP boost", "Jun 16, 2025 · 20:03", "−300", false],
-                      ["Weekly message reward", "Jun 15, 2025 · 08:00", "+1,000", true],
-                    ].map(([label, date, amount, positive]) => (
-                      <div key={label as string} className="flex min-h-[62px] items-center gap-3 px-5">
-                        <span
-                          className={`size-2 rounded-full ${positive ? "bg-[#84E855]" : "bg-[#b08be8]"}`}
-                        />
-                        <div className="min-w-0 flex-1">
-                          <p className="truncate text-xs font-medium text-[#d8d0dd]">{label}</p>
-                          <p className="mt-1 text-[10px] text-[#706677]">{date}</p>
-                        </div>
-                        <span
-                          className={`text-xs font-semibold ${
-                            positive ? "text-[#84E855]" : "text-[#c8bdd0]"
-                          }`}
-                        >
-                          {amount}
-                        </span>
                       </div>
                     ))}
                   </div>

@@ -185,3 +185,63 @@ presented as working without a provider.
    sensitive responses and require configured encryption plus staff access.
 6. Carrier/shipping, vouchers, or other screenshot-specific features are
    implemented. They are not represented by these routes.
+
+## Current frontend economy prototype (backend handoff)
+
+The Vite dashboard now includes a **frontend-only Economy & Shop prototype** in
+`src/Dashboard.tsx`. It uses sample values and local React state; none of the
+controls below currently persist or call an HTTP endpoint. The UI must keep its
+“sample member” / API-unavailable treatment until authenticated backend routes
+exist.
+
+### Implemented UI
+
+- The Economy & Shop module is visible in dashboard navigation.
+- Every signed-in role can see a personal Wallet preview with balance, weekly
+  earnings, recent activity, and a hoverable earnings chart.
+- Staff/owner previews include supply and spending charts with weekly, monthly,
+  and custom-range controls.
+- Every economy chart supports pointer hover. The UI animates a guide, point,
+  and tooltip showing the period, value, date, and UTC time. The backend should
+  return timestamped points rather than preformatted axis labels so the client
+  can localize and format them.
+- Member search currently exposes one sample result:
+  `@placeholder_username` / `123456789012345678`.
+- Opening the sample member shows profile identity, lifetime earnings, message
+  count, wallet rank, a dedicated balance-management block, message activity,
+  active channels, and inventory.
+- The balance block supports add, deduct, and replace modes, quick amounts, an
+  optional administrative reason, a calculated post-change preview, and a
+  collapsible 30-day graph.
+- Balance transaction history is directly below the balance graph and is
+  controlled by the same Show graph / Hide graph disclosure.
+- The messages-sent chart is paired with most-active-channel statistics.
+- Inventory supports incrementing/decrementing quantities and adding a custom
+  item. These mutations are local preview state only.
+- The mobile module strip hides its scrollbar while remaining horizontally
+  scrollable.
+
+### Backend capabilities required
+
+All routes must require an authenticated configured-server member. Member
+directory and economy-wide analytics must be restricted to approved
+owner/staff roles; mutation routes must also require CSRF and server-side
+authorization. Suggested contracts:
+
+| Method and route | Purpose / suggested shape |
+|---|---|
+| `GET /api/economy/me?from=&to=&interval=` | Personal wallet: `{balance, rank, earned, spent, points: [{timestamp, balance, earned}], recent_transactions}`. |
+| `GET /api/economy/analytics?from=&to=&interval=` | Staff analytics: `{circulation_points: [{timestamp, amount}], spending_points: [{timestamp, amount}]}`. |
+| `GET /api/economy/members?q=&limit=&cursor=` | Staff member lookup: `{members: [{discord_id, username, avatar_url, balance}], next_cursor}`. Search must be bounded and paginated. |
+| `GET /api/economy/members/{discord_id}?from=&to=&interval=` | Staff detail: identity, current balance, lifetime earned, wallet rank, balance points, message points, active channels, and inventory. |
+| `GET /api/economy/members/{discord_id}/transactions?limit=&before_id=` | Paginated balance history with `{id, type, amount, balance_after, reason, actor_id, created_at}`. |
+| `POST /api/economy/members/{discord_id}/balance` | Staff mutation: `{mode: "add" \| "deduct" \| "replace", amount: nonnegative integer, reason?: string}`; return authoritative `{balance, transaction}`. |
+| `POST /api/economy/members/{discord_id}/inventory` | Add a custom or catalog item with a validated identifier/name and quantity. |
+| `POST /api/economy/members/{discord_id}/inventory/{item_id}` | Adjust or replace quantity; return the authoritative inventory item or deletion result. |
+
+Balance and inventory writes must be transactional, idempotency-protected, and
+audited with actor, target member, before/after state, reason, and timestamp.
+The backend—not the browser—must prevent negative balances, invalid quantities,
+unsafe custom item names, unauthorized role access, and concurrent lost
+updates. Discord IDs must be treated as opaque strings. Avatar URLs and member
+names must come from trusted backend responses and be rendered safely.
