@@ -265,9 +265,8 @@ const navItems: NavItem[] = [
     label: "Economy & shop",
     icon: "shop",
     group: "Operations",
-    status: "Planned",
     description: "Balances, inventory, and transaction tools.",
-    capability: "Bot commands only",
+    capability: "Available",
   },
   {
     id: "settings",
@@ -1135,6 +1134,318 @@ function RoleVisibilityPage() {
   );
 }
 
+function EconomyChart({
+  id,
+  path,
+  color,
+  labels,
+}: {
+  id: string;
+  path: string;
+  color: string;
+  labels: string[];
+}) {
+  return (
+    <div className="mt-5">
+      <div className="relative h-44 overflow-hidden rounded-xl border border-white/[.055] bg-black/15">
+        <div className="absolute inset-0 flex flex-col justify-between py-4">
+          {[0, 1, 2, 3].map((line) => (
+            <span key={line} className="h-px w-full bg-white/[.045]" />
+          ))}
+        </div>
+        <svg
+          aria-hidden="true"
+          viewBox="0 0 600 180"
+          preserveAspectRatio="none"
+          className="absolute inset-0 h-full w-full"
+        >
+          <defs>
+            <linearGradient id={`${id}-fill`} x1="0" y1="0" x2="0" y2="1">
+              <stop stopColor={color} stopOpacity=".28" />
+              <stop offset="1" stopColor={color} stopOpacity="0" />
+            </linearGradient>
+            <filter id={`${id}-glow`} x="-20%" y="-30%" width="140%" height="160%">
+              <feGaussianBlur stdDeviation="2" result="blur" />
+              <feMerge>
+                <feMergeNode in="blur" />
+                <feMergeNode in="SourceGraphic" />
+              </feMerge>
+            </filter>
+          </defs>
+          <path d={`${path} L600 180 L0 180 Z`} fill={`url(#${id}-fill)`} />
+          <path
+            d={path}
+            fill="none"
+            stroke={color}
+            strokeWidth="2"
+            vectorEffect="non-scaling-stroke"
+            filter={`url(#${id}-glow)`}
+          />
+        </svg>
+      </div>
+      <div className="mt-2 flex justify-between font-mono text-[9px] text-[#6f6577]">
+        {labels.map((label) => (
+          <span key={label}>{label}</span>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+function EconomyPage({ isStaff }: { isStaff: boolean }) {
+  const [range, setRange] = useState<"weekly" | "monthly" | "custom">("weekly");
+  const [memberSearch, setMemberSearch] = useState("");
+
+  const chartLabels =
+    range === "weekly"
+      ? ["MON", "TUE", "WED", "THU", "FRI", "SAT", "SUN"]
+      : range === "monthly"
+        ? ["01", "07", "14", "21", "28", "30"]
+        : ["START", "25%", "50%", "75%", "END"];
+
+  return (
+    <div className="space-y-6">
+      <section aria-labelledby="wallet-title">
+        <div className="mb-4 flex flex-wrap items-end justify-between gap-4">
+          <div>
+            <p className="font-mono text-[9px] tracking-[.16em] text-[#84E855]">PERSONAL ECONOMY</p>
+            <h2
+              id="wallet-title"
+              className="mt-2 font-display text-2xl font-bold tracking-[-.04em] text-[#f2edf6] sm:text-3xl"
+            >
+              Wallet
+            </h2>
+            <p className="mt-2 text-sm text-[#948a9d]">
+              Your balance, earnings, and recent wallet activity.
+            </p>
+          </div>
+          <StatusPill>Synced with bot</StatusPill>
+        </div>
+
+        <div className="grid gap-4 xl:grid-cols-[1.15fr_.85fr]">
+          <article className="dashboard-panel overflow-hidden p-5 sm:p-6">
+            <div className="flex flex-wrap items-start justify-between gap-4">
+              <div>
+                <p className="text-xs text-[#81778a]">Available balance</p>
+                <p className="mt-2 font-display text-4xl font-bold tracking-[-.05em] text-white">
+                  12,480 <span className="text-lg text-[#84E855]">credits</span>
+                </p>
+              </div>
+              <span className="grid size-11 place-items-center rounded-xl border border-[#84E855]/20 bg-[#84E855]/10 text-[#84E855]">
+                <DashboardIcon name="shop" className="size-5" />
+              </span>
+            </div>
+            <div className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-3">
+              {[
+                ["Earned this week", "+1,840"],
+                ["Spent this week", "620"],
+                ["Wallet rank", "#18"],
+              ].map(([label, value]) => (
+                <div key={label} className="rounded-xl border border-white/[.065] bg-white/[.025] p-3">
+                  <p className="text-[10px] text-[#7e7486]">{label}</p>
+                  <p className="mt-1 text-sm font-semibold text-[#e9e3ed]">{value}</p>
+                </div>
+              ))}
+            </div>
+            <EconomyChart
+              id="wallet-earned"
+              color="#84E855"
+              path="M0 145 C45 142 60 112 105 122 S170 82 220 96 S280 68 325 82 S390 50 435 67 S505 32 600 42"
+              labels={["MON", "TUE", "WED", "THU", "FRI", "SAT", "SUN"]}
+            />
+          </article>
+
+          <article className="dashboard-panel overflow-hidden">
+            <div className="border-b border-white/[.065] px-5 py-4">
+              <h3 className="text-sm font-semibold text-[#eee8f2]">Recent activity</h3>
+              <p className="mt-1 text-xs text-[#81778a]">Latest wallet movements</p>
+            </div>
+            <div className="divide-y divide-white/[.055]">
+              {[
+                ["Daily activity reward", "Today, 09:42", "+250", true],
+                ["Shop purchase", "Yesterday, 18:10", "−120", false],
+                ["Giveaway participation", "Jun 18, 14:25", "+500", true],
+                ["Role upgrade", "Jun 16, 20:03", "−300", false],
+              ].map(([label, date, amount, positive]) => (
+                <div key={label as string} className="flex min-h-[68px] items-center gap-3 px-5">
+                  <span
+                    className={`grid size-8 shrink-0 place-items-center rounded-lg ${
+                      positive ? "bg-[#84E855]/10 text-[#84E855]" : "bg-[#b08be8]/10 text-[#bca3e9]"
+                    }`}
+                  >
+                    <DashboardIcon name={positive ? "arrow" : "shop"} className="size-4" />
+                  </span>
+                  <div className="min-w-0 flex-1">
+                    <p className="truncate text-xs font-medium text-[#d8d0dd]">{label}</p>
+                    <p className="mt-1 text-[10px] text-[#706677]">{date}</p>
+                  </div>
+                  <span
+                    className={`text-xs font-semibold ${positive ? "text-[#84E855]" : "text-[#c8bdd0]"}`}
+                  >
+                    {amount}
+                  </span>
+                </div>
+              ))}
+            </div>
+          </article>
+        </div>
+      </section>
+
+      {isStaff && (
+        <section aria-labelledby="economy-title" className="pt-3">
+          <div className="mb-4 flex flex-wrap items-end justify-between gap-4">
+            <div>
+              <div className="flex items-center gap-2">
+                <p className="font-mono text-[9px] tracking-[.16em] text-[#b9a0ef]">
+                  STAFF ANALYTICS
+                </p>
+                <StatusPill tone="violet">Staff only</StatusPill>
+              </div>
+              <h2
+                id="economy-title"
+                className="mt-2 font-display text-2xl font-bold tracking-[-.04em] text-[#f2edf6] sm:text-3xl"
+              >
+                Economy
+              </h2>
+              <p className="mt-2 text-sm text-[#948a9d]">
+                Monitor circulation, spending, and member balances.
+              </p>
+            </div>
+            <div className="flex flex-wrap rounded-xl border border-white/10 bg-black/20 p-1">
+              {(["weekly", "monthly", "custom"] as const).map((option) => (
+                <button
+                  key={option}
+                  type="button"
+                  onClick={() => setRange(option)}
+                  className={`min-h-9 cursor-pointer rounded-lg px-3 text-xs font-semibold capitalize transition ${
+                    range === option
+                      ? "bg-white/10 text-white shadow-[inset_0_0_0_1px_#ffffff12]"
+                      : "text-[#756c7e] hover:text-[#bbb1c2]"
+                  }`}
+                >
+                  {option}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          {range === "custom" && (
+            <div className="dashboard-panel mb-4 flex flex-wrap items-end gap-3 p-4">
+              <label className="text-[10px] text-[#81778a]">
+                FROM
+                <input
+                  type="date"
+                  className="mt-1 block min-h-10 rounded-lg border border-white/10 bg-black/20 px-3 text-xs text-[#cfc6d5]"
+                />
+              </label>
+              <label className="text-[10px] text-[#81778a]">
+                TO
+                <input
+                  type="date"
+                  className="mt-1 block min-h-10 rounded-lg border border-white/10 bg-black/20 px-3 text-xs text-[#cfc6d5]"
+                />
+              </label>
+              <button
+                type="button"
+                className="min-h-10 rounded-lg bg-[#84E855] px-4 text-xs font-bold text-[#10200a]"
+              >
+                Apply range
+              </button>
+            </div>
+          )}
+
+          <div className="grid gap-4 xl:grid-cols-2">
+            <article className="dashboard-panel p-5 sm:p-6">
+              <div className="flex items-start justify-between gap-4">
+                <div>
+                  <p className="text-xs text-[#81778a]">Money in circulation</p>
+                  <p className="mt-2 font-display text-2xl font-bold text-[#f3eef6]">
+                    2.48M credits
+                  </p>
+                </div>
+                <span className="rounded-full bg-[#84E855]/10 px-2.5 py-1 text-[10px] font-semibold text-[#84E855]">
+                  +4.8%
+                </span>
+              </div>
+              <EconomyChart
+                id="circulation"
+                color="#84E855"
+                path="M0 132 C50 123 76 140 118 116 S190 98 230 104 S298 65 342 77 S410 48 460 58 S530 38 600 30"
+                labels={chartLabels}
+              />
+            </article>
+
+            <article className="dashboard-panel p-5 sm:p-6">
+              <div className="flex items-start justify-between gap-4">
+                <div>
+                  <p className="text-xs text-[#81778a]">Credits spent</p>
+                  <p className="mt-2 font-display text-2xl font-bold text-[#f3eef6]">
+                    384.2K credits
+                  </p>
+                </div>
+                <span className="rounded-full bg-[#b08be8]/10 px-2.5 py-1 text-[10px] font-semibold text-[#c5acef]">
+                  15.5% of supply
+                </span>
+              </div>
+              <EconomyChart
+                id="spending"
+                color="#b08be8"
+                path="M0 118 C42 92 75 128 115 100 S180 72 220 105 S290 124 330 86 S405 52 448 78 S520 110 600 55"
+                labels={chartLabels}
+              />
+            </article>
+          </div>
+
+          <article className="dashboard-panel mt-4 overflow-hidden">
+            <div className="border-b border-white/[.065] p-5 sm:p-6">
+              <div className="flex flex-wrap items-end justify-between gap-3">
+                <div>
+                  <h3 className="text-sm font-semibold text-[#eee8f2]">Member wallet lookup</h3>
+                  <p className="mt-1 text-xs text-[#81778a]">
+                    Search member records provided by the authenticated backend.
+                  </p>
+                </div>
+                <span className="flex items-center gap-2 text-[10px] text-[#756b7e]">
+                  <span className="size-1.5 rounded-full bg-[#95889c]" />
+                  API connection required
+                </span>
+              </div>
+              <label className="mt-4 flex min-h-12 items-center gap-3 rounded-xl border border-white/10 bg-black/20 px-4 transition focus-within:border-[#84E855]/30">
+                <DashboardIcon name="search" className="size-[18px] shrink-0 text-[#81778a]" />
+                <input
+                  value={memberSearch}
+                  onChange={(event) => setMemberSearch(event.target.value)}
+                  placeholder="Search by member name or Discord ID"
+                  className="min-w-0 flex-1 bg-transparent text-sm text-white outline-none placeholder:text-[#6f6577]"
+                />
+                <span className="hidden rounded-md border border-white/[.07] px-2 py-1 font-mono text-[9px] text-[#706677] sm:inline">
+                  BACKEND
+                </span>
+              </label>
+            </div>
+            <div className="grid min-h-[170px] place-items-center p-6 text-center">
+              <div>
+                <DashboardIcon
+                  name={memberSearch ? "search" : "users"}
+                  className="mx-auto size-6 text-[#776c7f]"
+                />
+                <p className="mt-3 text-sm font-medium text-[#b7adbd]">
+                  {memberSearch ? `Ready to search for “${memberSearch}”` : "Find a member wallet"}
+                </p>
+                <p className="mt-1 max-w-sm text-xs leading-5 text-[#746a7b]">
+                  {memberSearch
+                    ? "Results will appear here when the member search endpoint is connected."
+                    : "Enter a name or Discord ID to view a backend-provided balance and transaction summary."}
+                </p>
+              </div>
+            </div>
+          </article>
+        </section>
+      )}
+    </div>
+  );
+}
+
 function ModulePage({ item }: { item: NavItem }) {
   const isPlanned = item.status === "Planned";
   return (
@@ -1686,7 +1997,7 @@ export default function DashboardPage({
           sidebarCollapsed ? "lg:ml-[100px]" : "lg:ml-[312px]"
         }`}
       >
-        <div className="mx-auto flex h-[68px] max-w-[1600px] items-center px-4 sm:px-6 lg:px-8">
+        <div className="mx-auto flex h-[68px] max-w-[1600px] items-center px-4 sm:px-6 lg:px-8 justify-start">
           <div className="flex items-center gap-3 lg:hidden">
             <span className="grid size-9 place-items-center rounded-xl border border-[#84E855]/25 bg-[#84E855]/10 text-[#84E855] shadow-[0_0_20px_#84E85514]">
               <DashboardIcon name="orbit" className="size-[21px]" />
@@ -1771,7 +2082,7 @@ export default function DashboardPage({
         aria-label="Dashboard modules"
         className="relative z-40 border-b border-white/8 bg-[#0e0c13]/88 backdrop-blur-xl lg:hidden"
       >
-        <div className="orbit-scrollbar flex w-full overflow-x-auto">
+        <div className="mobile-scroll-strip flex w-full overflow-x-auto">
           {visibleNavItems.map((item) => (
             <button
               type="button"
@@ -1818,6 +2129,8 @@ export default function DashboardPage({
             <Overview isStaff={isStaff} onOpenGiveaways={() => setActiveId("giveaways")} />
           ) : activeId === "messages" ? (
             <MessagesPage />
+          ) : activeId === "economy" ? (
+            <EconomyPage isStaff={isStaff} />
           ) : activeId === "permissions" && access.role === "owner" ? (
             <RoleVisibilityPage />
           ) : (

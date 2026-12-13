@@ -195,6 +195,15 @@ html {
   display: none;
 }
 
+.mobile-scroll-strip {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.mobile-scroll-strip::-webkit-scrollbar {
+  display: none;
+}
+
 .orbit-page-thumb {
   touch-action: none;
   background: linear-gradient(180deg, #ad8ed2cc, #6c537fcc);
