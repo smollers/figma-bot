@@ -147,7 +147,8 @@
     0 0 80px #8d6bd399;
 }
 
-.liquid-sidebar {
+.liquid-sidebar,
+.liquid-topbar {
   border: 1px solid #ffffff1f;
   border-radius: 24px;
   background: rgba(20, 20, 20, 0.55);

@@ -1682,17 +1682,17 @@ export default function DashboardPage({
         onToggleCollapse={() => setSidebarCollapsed((collapsed) => !collapsed)}
       />
       <header
-        className={`sticky top-0 z-50 border-b border-white/10 bg-[#0b0a0ee8] backdrop-blur-xl transition-[padding] duration-300 ${
-          sidebarCollapsed ? "lg:pl-[100px]" : "lg:pl-[312px]"
+        className={`liquid-topbar sticky top-4 z-50 mx-4 mt-4 overflow-hidden transition-[margin] duration-300 ${
+          sidebarCollapsed ? "lg:ml-[100px]" : "lg:ml-[312px]"
         }`}
       >
         <div className="mx-auto flex h-[68px] max-w-[1600px] items-center px-4 sm:px-6 lg:px-8">
           <div className="flex items-center gap-3 lg:hidden">
-            <span className="grid size-9 place-items-center rounded-[10px] border border-white/15 bg-white/5 text-[#d6c8ff]">
+            <span className="grid size-9 place-items-center rounded-xl border border-[#84E855]/25 bg-[#84E855]/10 text-[#84E855] shadow-[0_0_20px_#84E85514]">
               <DashboardIcon name="orbit" className="size-[21px]" />
             </span>
             <span className="font-display text-xl font-bold tracking-[-.04em]">
-              orbit<span className="text-[#a78ce9]">.</span>
+              orbit<span className="text-[#84E855]">.</span>
             </span>
             <span className="ml-2 hidden border-l border-white/12 pl-4 text-xs text-[#9f96a9] sm:inline">
               Dashboard
